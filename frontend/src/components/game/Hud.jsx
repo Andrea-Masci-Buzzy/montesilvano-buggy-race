@@ -42,9 +42,9 @@ export const Hud = ({ hud, level }) => {
               <div className="absolute right-0 inset-y-0 w-4 checker" />
             </div>
             <div className="flex justify-between font-arcade text-[7px] sm:text-[8px] text-white mt-1" style={{ textShadow: "1px 1px 0 #000" }}>
-              <span>{level.start.toUpperCase()}</span>
+              <span className="hidden sm:inline">{level.start.toUpperCase()}</span>
               <span data-testid="hud-distance">{Math.round(pct)}%</span>
-              <span className="flex items-center gap-1"><Flag size={10} /> {level.finish.toUpperCase()}</span>
+              <span className="flex items-center gap-1"><Flag size={10} /> <span className="hidden sm:inline">{level.finish.toUpperCase()}</span></span>
             </div>
           </div>
         </div>

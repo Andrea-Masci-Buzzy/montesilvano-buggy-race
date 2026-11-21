@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of MONTESILVANO BUGGY PRIX (desktop 1920x1080 + mobile 390x844). I checked game logic by calling update() directly on window.__mbp. Everything requested worked: title screen, difficulty saved to mbp_diff, level select (click, arrow keys + Enter, back), countdown to play, HUD, the curb blocking at x=7 and the hop onto the sidewalk, all 3 power-ups and their HUD chips, crash to GAME OVER, timer to TEMPO SCADUTO, ARRIVO! with bonuses, next-level button only shown on levels 1-2, retry and menu buttons, high-score save to mbp_scores_v1 shown in the end modal, scores screen and level-select record, pause (P, Esc, button, resume, restart, quit) with the game frozen while paused, and mobile touch buttons setting the inputs. Starting timers: facile 82/80/76, difficile 68/66/62. The only console error is a React setState-in-render warning on the level-select Enter key. There is also a game-balance concern.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "LevelSelect keyboard Enter", "issue": "Pressing Enter calls onPick inside a setState updater: setSel((s) => (onPick(s), s)). React logs 'Cannot update a component (App) while rendering a different component (LevelSelect)'. Under StrictMode the updater can run twice, which would call startLevel twice. Fix: keep sel in a ref, or call onPick(sel) directly with sel in the effect's dependencies.", "selector": "[data-testid=level-select-screen]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Game HUD on mobile (390px)", "issues": ["The progress-bar labels run into each other: 'CANCELLO DI CASA', the '0%' value (hud-distance) and 'INGRESSO SCUOLA' touch ('CANCELLO0% INGRESSO'). Hide or shorten the start/finish names below the sm breakpoint."]},
+      {"screen": "Gameplay balance", "issues": ["The player starts on the sidewalk, where 'elder' walkers count as big obstacles. If you hold straight, the first heart is lost about 2s after VIA! on vestina facile, and the game is over after about 7s (~65m). On difficile the first hit comes at 3.7-5s on every level. Level 1 (heavy Nonna) feels punishing. Consider making the elders on the starting sidewalk 'small' for the Nonna, or leaving the first ~40m clear."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the setState-in-render warning on Enter in LevelSelect.jsx.",
+    "Fix the overlapping progress labels in the mobile HUD (Hud.jsx).",
+    "Optional: rebalance the obstacles at the start of each level, especially the walkers on the starting sidewalk in level 1."
+  ],
+  "critical_code_review_comments": [
+    "LevelSelect: a side effect (onPick) runs inside a state updater function.",
+    "The end modal offers high-score entry on GAME OVER too (qualifies only requires score > 0). Probably intended, but a losing run can take a top-5 slot.",
+    "engine.js is 552 lines with mixed responsibilities. Below the 700-line limit, but splitting out traffic, collision and camera would help.",
+    "The end modal appears only after endT counts down inside the RAF loop with dt capped at 0.05. At low FPS (2-3 in headless) it takes about 12s of real time. Fine on real devices."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "97%"},
+  "seed_data_creation": "None. localStorage was cleared in the test browser only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use window.__mbp: set g.paused=true, then call g.update(1/60) in a loop to fast-forward. ~240 steps get you past the countdown. For finish: g.p.z=-(g.W.len-5), then about 400 steps until end-modal renders. For game over: call g.collide with a fake big fixed obstacle 3 times, resetting g.invuln=0 each time. For time-up: set g.time=0.05 and step. P/Esc only toggle pause while state is play or count."
+}

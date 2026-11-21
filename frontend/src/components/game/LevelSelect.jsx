@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, MapPin, Flag } from "lucide-react";
 import { LEVELS } from "@/game/levels";
 import { bestScore } from "@/game/scores";
@@ -55,11 +55,13 @@ const Card = ({ L, i, selected, onPick, onHover }) => (
 
 export const LevelSelect = ({ onPick, onBack, diff, setDiff }) => {
   const [sel, setSel] = useState(0);
+  const selRef = useRef(0);
+  selRef.current = sel;
   useEffect(() => {
     const k = (e) => {
       if (e.code === "ArrowRight" || e.code === "KeyD") { setSel((s) => Math.min(2, s + 1)); audio.play("select"); }
       if (e.code === "ArrowLeft" || e.code === "KeyA") { setSel((s) => Math.max(0, s - 1)); audio.play("select"); }
-      if (e.code === "Enter") setSel((s) => (onPick(s), s));
+      if (e.code === "Enter") onPick(selRef.current);
       if (e.code === "Escape") onBack();
     };
     window.addEventListener("keydown", k);

@@ -126,6 +126,11 @@ export function buildWorld(scene, L, diff, rng) {
   }
 
   POP[L.id](ctx);
+  W.obstacles = W.obstacles.filter((o) => {
+    if (o.z < -70 || o.fixed || o.type === "palm") return true;
+    scene.remove(o.mesh);
+    return false;
+  });
   for (const c of chunks.values()) scene.add(MD.bake(c));
 
   // power-ups
