@@ -1,55 +1,69 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { TitleScreen } from "@/components/game/TitleScreen";
+import { LevelSelect } from "@/components/game/LevelSelect";
+import { ScoresScreen } from "@/components/game/ScoresScreen";
+import { GameScreen } from "@/components/game/GameScreen";
+import { LEVELS } from "@/game/levels";
+import { audio } from "@/game/audio";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+function App() {
+  const [screen, setScreen] = useState("title");
+  const [diff, setDiffState] = useState(localStorage.getItem("mbp_diff") || "facile");
+  const [levelIdx, setLevelIdx] = useState(0);
+  const [muted, setMuted] = useState(audio.muted);
+  const [runId, setRunId] = useState(0);
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
+  const setDiff = (d) => {
+    setDiffState(d);
+    localStorage.setItem("mbp_diff", d);
+    audio.play("select");
+  };
+  const toggleMute = () => {
+    audio.setMuted(!muted);
+    setMuted(!muted);
   };
 
   useEffect(() => {
-    helloWorldApi();
-  }, []);
+    const menu = screen !== "game";
+    const kick = () => {
+      if (menu && !audio.timer) audio.startMusic("title");
+    };
+    if (menu && audio.ctx) audio.startMusic("title");
+    window.addEventListener("pointerdown", kick);
+    window.addEventListener("keydown", kick);
+    return () => {
+      window.removeEventListener("pointerdown", kick);
+      window.removeEventListener("keydown", kick);
+    };
+  }, [screen]);
 
-  return (
-    // The marker attribute below lets the platform probe detect the stock splash — remove it with this page
-    <div data-emergent-splash>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+  const startLevel = (i) => {
+    audio.stopMusic();
+    setLevelIdx(i);
+    setRunId((r) => r + 1);
+    setScreen("game");
+  };
 
-function App() {
   return (
     <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      {screen === "title" && (
+        <TitleScreen onPlay={() => setScreen("select")} onScores={() => setScreen("scores")} diff={diff} setDiff={setDiff} muted={muted} toggleMute={toggleMute} />
+      )}
+      {screen === "select" && <LevelSelect onPick={startLevel} onBack={() => setScreen("title")} diff={diff} setDiff={setDiff} />}
+      {screen === "scores" && <ScoresScreen onBack={() => setScreen("title")} />}
+      {screen === "game" && (
+        <GameScreen
+          key={runId}
+          level={LEVELS[levelIdx]}
+          diff={diff}
+          muted={muted}
+          toggleMute={toggleMute}
+          onRetry={() => startLevel(levelIdx)}
+          onNext={() => startLevel(Math.min(levelIdx + 1, LEVELS.length - 1))}
+          onExit={() => setScreen("select")}
+        />
+      )}
     </div>
   );
 }

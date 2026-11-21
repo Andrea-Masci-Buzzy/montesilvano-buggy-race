@@ -1,0 +1,212 @@
+{
+  "project_title": "MONTESILVANO BUGGY PRIX (1998 PS1 Arcade Racing)",
+  "archetype": "ARCHETYPE 4: SWISS & RETRO ARCADE HIGH-CONTRAST + 90s PS1 VIBRANCY",
+  "design_philosophy": {
+    "identity": "Radikal Bikers meets Crazy Taxi set along the warm Adriatic coastline of Montesilvano, Abruzzo. 1998 Sega/Namco coin-op cabinet spirit, chunky low-poly textures, Gouraud shading aesthetic, saturated Italian summer sun, candy-arcade HUD blocks with primary color accents (Ferrari red, Adriatic azure, lemon yellow, palm emerald).",
+    "theme": "Arcade 90s Italian Coastal (Daylight / Sun-drenched / Neon Arcade Overlays)",
+    "aesthetic_rules": [
+      "No generic flat dark minimalist UI. Embrace Neo-Retro Arcade: bevel borders, 2px/4px hard borders, scanline toggle, italic action badges, high contrast text.",
+      "Chunky HUD badges with contrasting colored background labels (SCORE in yellow-on-blue/black, TIME in bold red with flashing pulse when under 10s, DISTANCE as checkered flag ribbon).",
+      "Bilingual Polish: Primary punchy Italian phrases ('VAI!', 'CURB HOP!', 'ARRIVO!', 'TEMPO SCADUTO', 'TURBO ATTIVO!') with clean English sub-hints ('GO!', 'BONUS JUMP', 'FINISH LINE', 'TIME UP').",
+      "Camera & Game Feel: Third-person chase camera behind character running and pushing baby stroller. Subtle camera bounce on curb-hop, speed lines canvas on turbo boost, screen shake on obstacle collision."
+    ]
+  },
+  "typography": {
+    "fonts": {
+      "arcade_display": "'Press Start 2P', 'VT323', 'Impact', sans-serif",
+      "action_headers": "'Chivo', 'Outfit', 'Arial Black', sans-serif",
+      "body_and_hints": "'IBM Plex Mono', 'Space Mono', monospace"
+    },
+    "scale": {
+      "timer_big": "text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight",
+      "title_main": "text-3xl sm:text-4xl lg:text-5xl font-black italic tracking-tighter uppercase",
+      "hud_label": "text-xs font-bold uppercase tracking-wider",
+      "hud_value": "text-xl sm:text-2xl font-black tracking-tight",
+      "body_sub": "text-sm sm:text-base font-medium leading-relaxed"
+    },
+    "font_cdn_instructions": "Import Google Fonts in public/index.html or index.css: 'Press Start 2P', 'Chivo:wght@700;900', 'IBM Plex Mono:wght@500;700'."
+  },
+  "colors": {
+    "primary_palette": {
+      "adriatic_sky": "#38BDF8",
+      "adriatic_deep_sea": "#0369A1",
+      "ferrari_red": "#EF4444",
+      "racing_yellow": "#FBBF24",
+      "terracotta_roof": "#EA580C",
+      "palm_emerald": "#10B981",
+      "curb_red": "#DC2626",
+      "curb_white": "#FFFFFF",
+      "asphalt_charcoal": "#1E293B",
+      "sidewalk_sand": "#E2E8F0"
+    },
+    "hud_surfaces": {
+      "card_bg": "#0F172ACC",
+      "card_border": "#F59E0B",
+      "arcade_yellow": "#FEF08A",
+      "arcade_neon_blue": "#67E8F9",
+      "arcade_neon_green": "#4ADE80",
+      "danger_pulse": "#FF2222"
+    }
+  },
+  "3d_engine_architecture": {
+    "library": "three (Three.js WebGL procedural low-poly world)",
+    "setup_command": "yarn add three",
+    "rendering_style": "PS1 low-poly aesthetic, unlit/flat-shaded MeshLambertMaterial or MeshStandardMaterial with roughness=0.9, bright directional sun light (color 0xFFFBEB, intensity 1.3), ambient sky fill (color 0xBAE6FD, intensity 0.7).",
+    "track_geometry": {
+      "road_width": 14,
+      "sidewalk_width": 5,
+      "curb_height": 0.45,
+      "curb_stripes": "Alternating red (#DC2626) and white (#FFFFFF) curb blocks every 2 units.",
+      "segments": 180,
+      "curb_hop_mechanic": "Space or TAP HOP button lifts buggy with Y-velocity impulse (+3.8), triggers camera tilt and 'HOP!' text particle. Successful hop onto sidewalk avoids road cars and gives +150 Stunt Points."
+    },
+    "levels_data": [
+      {
+        "id": "vestina",
+        "number": 1,
+        "name": "L1: Vestina & Mercato",
+        "character": "Nonna Maria (Grandmother)",
+        "vehicle": "Carrozzina Vintage (Classic Silver Cross Stroller)",
+        "stats": { "speed": "18 m/s", "handling": "Stabile (High)", "hop": "Normale" },
+        "scenery": "Bancarelle del mercato (fruit stalls with striped red/green awnings), orange tile roofs, laundry lines across narrow via, pigeons.",
+        "obstacles": "Casse di frutta (fruit crates), biciclette parcheggiate, furgoni Ape Piaggio.",
+        "length_meters": 1200,
+        "base_time_seconds": 65
+      },
+      {
+        "id": "corso_umberto",
+        "number": 2,
+        "name": "L2: Corso Umberto",
+        "character": "Mamma Sara (Chic Mother)",
+        "vehicle": "Passeggino Sport (3-Wheel Sport Stroller)",
+        "stats": { "speed": "22 m/s", "handling": "Agile (Fast)", "hop": "Super" },
+        "scenery": "Portici moderni, caffè all'aperto con ombrelloni gialli, vetrine eleganti, vespe azzurre.",
+        "obstacles": "Tavolini bar con camerieri sorpresi, carrelli spesa, pedoni col telefonino, bidoni differenziata.",
+        "length_meters": 1500,
+        "base_time_seconds": 60
+      },
+      {
+        "id": "lungomare",
+        "number": 3,
+        "name": "L3: Lungomare & Grandi Alberghi",
+        "character": "Papà Marco (Jogging Father)",
+        "vehicle": "Jogger Buggy Aerodinamico (Streamlined Neon Buggy)",
+        "stats": { "speed": "26 m/s", "handling": "Reattivo", "hop": "Massimo" },
+        "scenery": "Palme sul viale centrale, sabbia dorata e ombrelloni a righe sulla destra, facciate iconiche dei Grandi Alberghi di Montesilvano, ruota panoramica lontana.",
+        "obstacles": "Monopattini elettrici, bagnanti con materassino gonfiabile, palloni da spiaggia, carrelli gelato.",
+        "length_meters": 1800,
+        "base_time_seconds": 55
+      }
+    ],
+    "powerups": [
+      {
+        "type": "biberon",
+        "name": "Biberon Energetico",
+        "subtitle": "TURBO BOOST! (+60% Speed, Speed Lines)",
+        "duration": 5,
+        "mesh": "Chunky milk baby bottle with golden glowing cap",
+        "color": "#38BDF8"
+      },
+      {
+        "type": "ciuccio",
+        "name": "Ciuccio d'Oro",
+        "subtitle": "SUPER PACIFIER! (Invincibility & Coin Magnet)",
+        "duration": 6,
+        "mesh": "Spinning golden pacifier surrounded by yellow sparkles",
+        "color": "#FBBF24"
+      },
+      {
+        "type": "arrosticini",
+        "name": "Arrosticini d'Abruzzo",
+        "subtitle": "EXTRA TIME! (+5 Secondi al Timer)",
+        "duration": 0,
+        "mesh": "Bundle of skewers on rustic paper with smoke puff",
+        "color": "#EA580C"
+      }
+    ]
+  },
+  "audio_system": {
+    "engine": "Web Audio API procedural sound synthesizer (100% zero external audio file dependencies)",
+    "sound_effects": [
+      "Curb Hop: Triangle wave bounce chirp (220Hz -> 580Hz, 120ms)",
+      "Turbo Boost: Noise burst with resonant low-pass filter sweep",
+      "Power-up Chime: Fast arpeggio (C5-E5-G5-C6 square wave chime)",
+      "Crash/Bump: Low frequency noise crunch with pitch drop",
+      "Countdown Beep: Short 880Hz square beep (high 1760Hz on GO!)",
+      "BGM Chiptune: Upbeat retro Euro-arcade groove (138 BPM, Bass synth + lead melody)"
+    ]
+  },
+  "ui_components": {
+    "component_tree": [
+      "src/components/game/ArcadeGameContainer.js (Canvas orchestrator, loop, inputs)",
+      "src/components/game/ThreeCanvas.js (Three.js scene, camera, player, procedural track, particles)",
+      "src/components/game/HudOverlay.js (Chunky arcade HUD: Score, Timer, Lives, Speedometer, Progress, Active Powerup)",
+      "src/components/game/MobileTouchControls.js (Left, Right, Hop, Turbo buttons with tactile active states)",
+      "src/components/game/SpeedLinesCanvas.js (2D radial canvas for anime/arcade speed boost effects)",
+      "src/components/game/TitleScreen.js (Montesilvano Buggy Prix cabinet marquee, Insert Coin / Premi Start, High scores preview)",
+      "src/components/game/LevelSelectModal.js (3 Character cards with 3D preview/avatar, stats, difficulty toggle)",
+      "src/components/game/PauseModal.js (Audio toggles, restart, return to menu)",
+      "src/components/game/GameOverModal.js (Time Out / Crash screen with Continue countdown 9..0, retry button)",
+      "src/components/game/VictoryFinishModal.js (Final time, Abruzzo Trophy, high score rank, initial input for local leaderboards)",
+      "src/components/game/LeaderboardModal.js (Local high scores saved in localStorage with level/difficulty filters)"
+    ],
+    "hud_layout_spec": {
+      "top_bar": "Fixed top-0 inset-x-0 p-3 sm:p-5 flex justify-between items-start pointer-events-none z-30",
+      "score_box": "Arcade block with yellow header label 'PUNTI / SCORE' and 6-digit score '018450' with leading zeros",
+      "timer_box": "Center marquee with red bezel, blinking amber/red when < 10s: 'TEMPO / TIME: 42s'",
+      "lives_and_level": "Right cluster with 3 red beating hearts 'CUORI / LIVES' and mini level badge",
+      "progress_bar": "Slim bottom-pinned or top-bar track progress line with checkered flag marker and baby buggy runner pin",
+      "powerup_banner": "Center-screen floating pill when active with countdown seconds bar"
+    },
+    "mobile_controls_spec": {
+      "container": "fixed bottom-3 inset-x-0 px-4 flex justify-between items-end pointer-events-auto z-40 select-none",
+      "left_right_group": "flex gap-3",
+      "left_button": "w-16 h-16 sm:w-20 sm:h-20 bg-amber-400 text-slate-900 border-4 border-slate-900 shadow-[4px_4px_0px_#000] rounded-2xl active:translate-y-1 active:shadow-none font-black text-2xl flex items-center justify-center",
+      "right_button": "w-16 h-16 sm:w-20 sm:h-20 bg-amber-400 text-slate-900 border-4 border-slate-900 shadow-[4px_4px_0px_#000] rounded-2xl active:translate-y-1 active:shadow-none font-black text-2xl flex items-center justify-center",
+      "action_group": "flex gap-3",
+      "hop_button": "w-18 h-18 sm:w-22 sm:h-22 bg-emerald-500 text-white border-4 border-slate-900 shadow-[4px_4px_0px_#000] rounded-2xl active:translate-y-1 active:shadow-none font-black text-base sm:text-lg flex flex-col items-center justify-center",
+      "turbo_button": "w-16 h-16 sm:w-20 sm:h-20 bg-red-500 text-white border-4 border-slate-900 shadow-[4px_4px_0px_#000] rounded-2xl active:translate-y-1 active:shadow-none font-black text-sm flex flex-col items-center justify-center"
+    }
+  },
+  "image_urls": {
+    "background_coastal": "https://images.unsplash.com/photo-1644392753118-94deccdac677?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzh8MHwxfHNlYXJjaHwyfHxpdGFsaWFuJTIwY29hc3RhbCUyMHNlYXNpZGUlMjBzdHJlZXR8ZW58MHx8fHwxNzk1Mjg1OTEyfDA&ixlib=rb-4.1.0&q=85",
+    "arcade_cabinet_glow": "https://images.unsplash.com/photo-1572289758057-3e0f4327833b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHwzfHxyZXRybyUyMGFyY2FkZSUyMHZpZGVvJTIwZ2FtZXxlbnwwfHx8fDE3OTUyODU5MTZ8MA&ixlib=rb-4.1.0&q=85"
+  },
+  "testing_attributes": {
+    "required_data_testids": [
+      "arcade-title-start-button",
+      "arcade-level-select-modal",
+      "level-card-vestina",
+      "level-card-corso-umberto",
+      "level-card-lungomare",
+      "difficulty-toggle-button",
+      "hud-score-display",
+      "hud-timer-display",
+      "hud-distance-bar",
+      "hud-lives-container",
+      "hud-powerup-indicator",
+      "btn-touch-left",
+      "btn-touch-right",
+      "btn-touch-hop",
+      "btn-touch-turbo",
+      "btn-pause-game",
+      "gameover-restart-button",
+      "victory-submit-score-button",
+      "leaderboard-open-button",
+      "leaderboard-table-container",
+      "audio-toggle-button"
+    ]
+  },
+  "instructions_to_main_agent": [
+    "1. Install 'three' package via yarn: `cd /app/frontend && yarn add three`.",
+    "2. Ensure WebGL canvas is responsive to window resize and mobile orientation changes. Default resolution pixelRatio capped at 1.5 or 2 for high performance.",
+    "3. Build low-poly 3D models using Three.js primitive geometries (BoxGeometry, CylinderGeometry, SphereGeometry) with vibrant MeshLambertMaterial so it directly evokes 1998 PS1/Saturn games like Radikal Bikers.",
+    "4. Player character pushing stroller: runner humanoid (torso, head, animated swinging legs) + stroller carriage with 4 rolling wheels, baby bonnet visible inside, chrome handle bars.",
+    "5. Hybrid sidewalk & road: Center road has lane dividers and moving cars (retro sedans, Ape Piaggio three-wheelers). Left and right raised sidewalks have red-white striped curbs, palm trees, market stands with striped canopies, cafes with umbrella tables.",
+    "6. Curb-hop: Hitting Space or on-screen HOP executes an upward jump. Jumping over curbs lands you safely on the sidewalk. Hitting curbs head-on without hopping causes a stumble bounce and small time penalty.",
+    "7. Implement speed lines canvas overlay that triggers during Biberon Turbo or downhill boost.",
+    "8. Implement procedural Web Audio synthesizer with BGM chiptune loops and sound effects for jumps, turbo, coin/pacifier chime, arrosticini time bonus, and countdown beeps.",
+    "9. Local high scores stored in localStorage with player initials, level tag, difficulty tag, and timestamp.",
+    "10. Bilingual labels: Big Italian arcade shoutouts with clean English subtitles. Add all specified data-testid attributes."
+  ]
+}
