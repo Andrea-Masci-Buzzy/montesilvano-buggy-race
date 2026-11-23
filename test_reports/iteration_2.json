@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only retest of the MONTESILVANO BUGGY RACE content update, on desktop (1920x1080) plus a mobile check of the title and level-select screens (390x844). Game logic was checked by stepping window.__mbp.update(1/60) directly. The requested items all pass: title, subtitle and button texts; level-card start/finish names; L1 traffic=0 with no cars after 1500 steps; L1 obstacle types stall (11 on road on facile, 20 on difficile), vendor and grill (4); L1 timers 90/76; L2 types parkedcar at x=±7.4, barrier and cone, with traffic 5/9 and cars spawning; L3 types dog, bicycle, monopattino and moto; weavers change x and move along z; L3 traffic 8/14 versus L2 5/9; ARRIVO! end modal on all 3 levels (next-level button only on L1-L2); GAME OVER and retry. Pointed-roof skyscrapers with balconies show on the horizon. Start and finish props render: Poste office and counter, house gate, retro BAR, PARCO VERDE gate with trees, ASILO with rainbow gate, PORTO ALLEGRO arched mall with palms. One CRITICAL bug was found and fixed: every Level 2 parked/crashed car was invisible but still collidable.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "models.js bake() / parkedCar (Level 2)", "issue": "FIXED by testing agent. parkedCar() adds a box to an already-baked makeCar(). The obstacle is then baked again by bakeAnimated. bake() stripped the 'color' attribute from the already-baked VC_MAT mesh, so mergeGeometries failed (24 console errors on every L2 load) and the whole merged bucket was dropped. Each parkedcar mesh had 0 child meshes: an invisible car that still causes a crash. Fix: bake() now keeps the 'color' attribute when c.material === VC_MAT. Verified: meshes=1 per car, cars visible, 0 console errors.", "selector": "window.__mbp.W.obstacles[type=parkedcar]", "priority": "CRITICAL"},
+      {"component": "Level 1 road rendering", "issue": "Seen once in headless, not reproduced on retry: in one L1 screenshot at z=-455 after 60 steps, the whole road rendered as tan ground with no asphalt texture or lane lines. On retry at the same z the road mesh was present (14x1390, map=true) and rendered correctly. Possibly related to adaptQuality() setting material.needsUpdate while the shader recompiles. Low priority. Worth checking on a real device.", "selector": "game-canvas", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Level 1 start", "issues": ["The POSTE ITALIANE makeSign at x=7.6, y=0.3, rot PI/2 renders as a tall blue strip standing on the curb right next to the player's start position. It looks like a glitch. Move it onto the office facade or onto a post."]},
+      {"screen": "Level 2 finish", "issues": ["The ASILO NIDO building at x=20.6 is mostly hidden behind the last row houses. From the road only the rainbow gate and a small pink sign are visible. Make it more prominent: bigger, closer, or facing the road."]},
+      {"screen": "Level 1 finish", "issues": ["The wooden benches in the green park are barely visible from the camera. Trees and grass read fine. Past the park, both sides are bare sand."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Review the testing agent's fix in models.js bake(): the 'color' attribute is kept for VC_MAT meshes so re-baking works. Alternatively build parkedCar from the raw group before baking.",
+    "Optional: reposition the POSTE ITALIANE curb sign in L1 and make the ASILO NIDO facade more visible at the L2 finish."
+  ],
+  "critical_code_review_comments": [
+    "bake() is not idempotent: any model built from an already-baked part (makeCar is baked) lost its geometry. Now fixed for vertex colors. Avoid nested bakes in general.",
+    "makeMountains() uses Math.random instead of the seeded rng, so the skyline differs on every run and retry (cosmetic).",
+    "The L1 market also places stationary 'van' obstacles at x=±5.6 on the road. They are not moving cars, so the no-traffic requirement still holds.",
+    "models.js is 759 lines, over the 700-line guideline. Split the props (vendor, grill, bench, finish facades) into their own module."
+  ],
+  "updated_files": ["/app/frontend/src/game/models.js"],
+  "success_rate": {"backend": "N/A", "frontend": "95% (1 critical bug found and fixed by testing agent; retest passed)"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use window.__mbp: g.paused=true, then step g.update(1/60). About 250 steps pass the countdown. To finish: g.p.z=-(g.W.len-5) and step 400 times with g.invuln=99. For game over: call g.collide with a fake fixed 'wall' obstacle 3 times, resetting invuln and shieldT to 0 each time. Traffic per difficulty: corso 5/9, lungomare 8/14, vestina 0. Check that parkedcar meshes have child meshes > 0 (regression check for the bake bug)."
+}

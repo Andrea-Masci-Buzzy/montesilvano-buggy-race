@@ -218,7 +218,6 @@ const POP = {
     // Poste Italiane start
     put(MD.posteOffice(), 17.6, 0, -3);
     fixed(MD.posteCounter(), 11.0, -1.5, 0.5, 1.2, 2.5);
-    put(MD.makeSign("POSTE ITALIANE", "#1d4ed8", "#facc15", 3.2, 0.8), 7.6, 0.3, 4, Math.PI / 2);
     lamps(ctx, -11.85);
     lamps(ctx, 11.85);
     // monument park island
@@ -338,7 +337,7 @@ const POP = {
     walkers(ctx, "person", 7.6, 12.2, -30, -len + 20, 18, 30);
     scatter(ctx, ["bin", "crate"], -12, 12, -60, -len + 20, 40, 60);
     // Asilo finish
-    put(MD.asilo(), 20.6, 0, -len - 8);
+    put(MD.asilo(), 20, 0, -len - 8);
     const rb = MD.rainbowGate(6);
     put(rb, 10, 0.3, -len - 4);
     for (let k = 0; k < 6; k++) put(MD.tree(rng), 16 + k * 2.5, 0, -len - 24 - k * 3);

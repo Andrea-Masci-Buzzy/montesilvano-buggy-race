@@ -27,7 +27,8 @@ export function bake(root, skip = []) {
       if (c.isMesh && !c.isInstancedMesh && !Array.isArray(c.material)) {
         m4.multiplyMatrices(inv, c.matrixWorld);
         const g = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone();
-        for (const name of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(name)) g.deleteAttribute(name);
+        const keep = c.material === VC_MAT ? ["position", "normal", "uv", "color"] : ["position", "normal", "uv"];
+        for (const name of Object.keys(g.attributes)) if (!keep.includes(name)) g.deleteAttribute(name);
         if (!g.attributes.uv) g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
         g.clearGroups();
         g.applyMatrix4(m4);
@@ -630,7 +631,9 @@ export function mallFacade(w = 34) {
   return g;
 }
 export function asilo() {
-  const g = makeBuilding({ w: 14, h: 6.5, d: 22, wall: "#fef3c7", style: "shutter", roof: "flat", face: -1 });
+  const g = makeBuilding({ w: 14, h: 9, d: 22, wall: "#fef3c7", style: "shutter", roof: "flat", face: -1 });
+  bx(g, 11, 2.4, 0.4, tmat(TX.textTex("ASILO NIDO", "#ec4899", "#ffffff", "#facc15")), -1, 11, 11.2);
+  [0xef4444, 0xfacc15, 0x22c55e, 0x3b82f6].forEach((c, i) => bx(g, 14.2, 0.6, 0.3, c, 0, 1 + i * 2, 11.1));
   const cols = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7];
   cols.forEach((c, i) => bx(g, 0.25, 0.4, 22, c, -7.1, 0.3 + i * 0.4, 0));
   bx(g, 0.3, 1.5, 12, tmat(TX.textTex("ASILO NIDO", "#ec4899", "#ffffff", "#facc15")), -7.3, 7.6, 0);
