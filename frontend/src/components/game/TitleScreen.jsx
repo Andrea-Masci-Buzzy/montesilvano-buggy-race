@@ -18,13 +18,12 @@ export const TitleScreen = ({ onPlay, onScores, diff, setDiff, muted, toggleMute
         <div className="rise font-arcade text-[10px] text-sky-300 mb-6 tracking-widest">
           ARCADE 1998 · MONTESILVANO (PE)
         </div>
-        <h1 data-testid="game-title" className="rise" style={{ animationDelay: "80ms" }}>
+        <h1 data-testid="game-title" aria-label="MONTESILVANO BUGGY RACE" className="rise" style={{ animationDelay: "80ms" }}>
           <span className="title-logo block text-2xl sm:text-4xl lg:text-5xl">MONTESILVANO</span>
-          <span className="title-logo-2 block text-5xl sm:text-7xl lg:text-8xl mt-2">BUGGY PRIX</span>
+          <span className="title-logo-2 block text-5xl sm:text-7xl lg:text-8xl mt-2">BUGGY RACE</span>
         </h1>
         <p className="rise font-plex text-sm sm:text-base text-slate-200 mt-6 max-w-md leading-relaxed" style={{ animationDelay: "160ms" }}>
-          Nonna, Mamma e Papà sfrecciano coi passeggini tra mercato, Corso e Lungomare.
-          <span className="block text-slate-400 text-xs mt-1">Race strollers through the streets of Montesilvano.</span>
+          Nonna, mamma e papà di fretta coi passeggini tra mercato, Corso Umberto e lungomare. In ritardo tra le vie di Montesilvano.
         </p>
         <div className="rise flex flex-col gap-4 mt-10 w-full max-w-sm" style={{ animationDelay: "240ms" }}>
           <button data-testid="play-btn" onClick={onPlay} className="btn-arcade bg-yellow-400 text-black text-sm sm:text-base px-6 py-5 flex items-center justify-between">

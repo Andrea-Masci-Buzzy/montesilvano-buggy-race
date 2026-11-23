@@ -476,8 +476,188 @@ export const OBS = {
   ramp: { make: ramp, hw: 1.4, hd: 1.6, h: 0, kind: "ramp" },
 };
 
+
+// ---------- NEW PROPS ----------
+const DARK_SKINS = [0x5c3a21, 0x4a2c17, 0x3b2414, 0x6b4423];
+function vendor(rng) {
+  const g = makePerson({ skin: rnd(rng, DARK_SKINS), shirt: rnd(rng, [0xf97316, 0x16a34a, 0xfacc15, 0x2563eb, 0xdc2626]), pants: rnd(rng, [0x1f2937, 0x374151, 0x1e3a8a]), hair: 0x111111, style: rnd(rng, ["short", "bald", "cap"]), cap: rnd(rng, [0xfacc15, 0x16a34a, 0xdc2626]) });
+  bx(g, 0.5, 0.6, 0.06, 0xf8fafc, 0, 1.1, -0.19);
+  g.userData.arms[0].rotation.x = 0.6;
+  return g;
+}
+function grill() {
+  const g = new THREE.Group();
+  for (const x of [-0.75, 0.75]) for (const z of [-0.2, 0.2]) bx(g, 0.06, 0.8, 0.06, 0x374151, x, 0.4, z);
+  bx(g, 1.7, 0.28, 0.5, 0x1f2937, 0, 0.92, 0);
+  bx(g, 1.55, 0.06, 0.38, mat(0xf97316, 0xb91c1c), 0, 1.06, 0);
+  for (let i = 0; i < 9; i++) {
+    bx(g, 0.03, 0.03, 0.75, 0xfde68a, -0.68 + i * 0.17, 1.13, 0);
+    for (let k = 0; k < 3; k++) bx(g, 0.07, 0.07, 0.08, 0x7c2d12, -0.68 + i * 0.17, 1.15, -0.12 + k * 0.12);
+  }
+  bx(g, 0.5, 0.5, 0.06, 0x92400e, 0.95, 1.0, 0).rotation.y = 0.3;
+  return g;
+}
+export function smoke() {
+  const g = new THREE.Group();
+  const m = new THREE.MeshLambertMaterial({ color: 0xd1d5db, transparent: true, opacity: 0.6, flatShading: true });
+  for (let i = 0; i < 7; i++) {
+    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), m);
+    c.userData.t = i / 7;
+    g.add(c);
+  }
+  return g;
+}
+export function animateSmoke(g, dt) {
+  for (const c of g.children) {
+    c.userData.t = (c.userData.t + dt * 0.45) % 1;
+    const t = c.userData.t;
+    c.position.set(Math.sin(t * 9 + c.id) * 0.3 + t * 0.6, 1.2 + t * 3.2, Math.cos(t * 7 + c.id) * 0.2);
+    c.scale.setScalar(0.6 + t * 2.2);
+    c.rotation.y = t * 4;
+  }
+}
+export function bench() {
+  const g = new THREE.Group();
+  for (const x of [-0.8, 0.8]) bx(g, 0.1, 0.45, 0.5, 0x1f2937, x, 0.22, 0);
+  for (let i = 0; i < 3; i++) bx(g, 2.0, 0.07, 0.15, 0xa16207, 0, 0.47, -0.18 + i * 0.18);
+  for (let i = 0; i < 2; i++) bx(g, 2.0, 0.15, 0.06, 0x92400e, 0, 0.7 + i * 0.22, 0.26);
+  return g;
+}
+function rider(rng, seated, helmet) {
+  const p = makePerson({ skin: rnd(rng, SKINS), shirt: rnd(rng, SHIRTS), pants: rnd(rng, [0x1f2937, 0x1e40af, 0x0f172a]), hair: 0x3f2a1d, style: helmet ? "cap" : rnd(rng, ["short", "pony", "long"]), cap: helmet || 0xef4444 });
+  if (seated) p.userData.legs.forEach((l) => (l.rotation.x = 1.1));
+  p.userData.arms.forEach((a) => (a.rotation.x = 0.9));
+  return p;
+}
+function bicycle(rng) {
+  const g = new THREE.Group();
+  const c = rnd(rng, [0xdc2626, 0x2563eb, 0x16a34a, 0xfacc15]);
+  for (const z of [-0.6, 0.6]) wheel(g, 0.36, 0.05, 0, 0.36, z, 0x111111, 0xe5e7eb);
+  bx(g, 0.06, 0.06, 1.1, c, 0, 0.65, 0).rotation.x = 0.15;
+  bx(g, 0.06, 0.6, 0.06, c, 0, 0.6, 0.2);
+  bx(g, 0.06, 0.7, 0.06, c, 0, 0.7, -0.5).rotation.x = -0.25;
+  bx(g, 0.55, 0.05, 0.05, 0x111111, 0, 1.05, -0.58);
+  bx(g, 0.22, 0.06, 0.3, 0x111111, 0, 0.92, 0.22);
+  const r = rider(rng, true);
+  r.position.set(0, 0.05, 0.25);
+  r.scale.setScalar(0.92);
+  g.add(r);
+  return g;
+}
+function monopattino(rng) {
+  const g = new THREE.Group();
+  bx(g, 0.22, 0.07, 1.0, 0x111827, 0, 0.16, 0);
+  wheel(g, 0.12, 0.06, 0, 0.12, -0.45, 0x111111, 0x22c55e);
+  wheel(g, 0.12, 0.06, 0, 0.12, 0.45, 0x111111, 0x22c55e);
+  bx(g, 0.06, 1.1, 0.06, 0x22c55e, 0, 0.7, -0.48);
+  bx(g, 0.5, 0.05, 0.05, 0x111111, 0, 1.25, -0.48);
+  const r = rider(rng, false);
+  r.position.set(0, 0.2, 0.1);
+  r.scale.setScalar(0.92);
+  g.add(r);
+  return g;
+}
+function moto(rng) {
+  const g = new THREE.Group();
+  const c = rnd(rng, [0x38bdf8, 0xf8fafc, 0xef4444, 0x84cc16, 0xfacc15]);
+  wheel(g, 0.26, 0.12, 0, 0.26, -0.6, 0x111111, 0x9ca3af);
+  wheel(g, 0.26, 0.12, 0, 0.26, 0.55, 0x111111, 0x9ca3af);
+  bx(g, 0.55, 0.45, 0.8, c, 0, 0.55, 0.35);
+  bx(g, 0.5, 0.75, 0.15, c, 0, 0.75, -0.5).rotation.x = -0.2;
+  bx(g, 0.35, 0.12, 0.6, 0x3f2a1d, 0, 0.84, 0.3);
+  bx(g, 0.6, 0.06, 0.06, 0x111111, 0, 1.22, -0.55);
+  bx(g, 0.2, 0.15, 0.06, 0xfef9c3, 0, 1.05, -0.62);
+  const r = rider(rng, true, rnd(rng, [0xffffff, 0x111827, 0xdc2626]));
+  r.position.set(0, 0.25, 0.25);
+  r.scale.setScalar(0.92);
+  g.add(r);
+  return g;
+}
+function parkedCar(rng) {
+  const g = makeCar(rnd(rng, CAR_COLORS));
+  bx(g, 0.5, 0.45, 0.04, 0xdc2626, 0, 0.3, -2.6);
+  return g;
+}
+export function posteOffice() {
+  const g = makeBuilding({ w: 10, h: 8, d: 16, wall: "#facc15", style: "modern", face: -1 });
+  bx(g, 0.3, 1.4, 12, tmat(TX.textTex("POSTE ITALIANE", "#1d4ed8", "#facc15", "#facc15")), -5.2, 6.4, 0);
+  bx(g, 0.2, 0.5, 16, 0x1d4ed8, -5.05, 5.3, 0);
+  bx(g, 0.2, 3.2, 3.4, 0x1e3a8a, -5.05, 1.6, 0);
+  bx(g, 0.22, 2.8, 2.8, 0x93c5fd, -5.1, 1.4, 0);
+  return g;
+}
+export function posteCounter() {
+  const g = new THREE.Group();
+  bx(g, 1.0, 1.1, 2.4, 0xfacc15, 0, 0.55, 0);
+  bx(g, 1.15, 0.1, 2.6, 0x1d4ed8, 0, 1.15, 0);
+  bx(g, 0.08, 0.5, 1.8, tmat(TX.textTex("POSTE", "#facc15", "#1d4ed8", "#1d4ed8")), -0.55, 0.65, 0);
+  for (const z of [-1.1, 1.1]) bx(g, 0.08, 1.3, 0.08, 0x1d4ed8, 0.3, 1.8, z);
+  bx(g, 0.9, 0.08, 2.6, 0x1d4ed8, 0.25, 2.45, 0);
+  return g;
+}
+export function retroBar() {
+  const g = new THREE.Group();
+  bx(g, 1.1, 1.15, 3.4, 0x92400e, 0, 0.58, 0);
+  for (let i = 0; i < 5; i++) bx(g, 0.04, 1.0, 0.1, 0x78350f, -0.56, 0.55, -1.4 + i * 0.7);
+  bx(g, 1.4, 0.1, 3.7, 0x78350f, -0.1, 1.2, 0);
+  for (let i = 0; i < 5; i++) bx(g, 0.1, 0.32, 0.1, rnd(Math.random, [0x16a34a, 0xdc2626, 0xfacc15]), 0.1, 1.42, -1.2 + i * 0.6);
+  for (const z of [-1.7, 1.7]) bx(g, 0.12, 2.8, 0.12, 0x78350f, 0.5, 1.4, z);
+  bx(g, 2.0, 0.12, 4.2, tmat(TX.stripeTex("#dc2626", "#ffffff", 12)), 0, 2.85, 0).rotation.z = 0.15;
+  bx(g, 0.1, 0.8, 2.2, tmat(TX.textTex("BAR", "#facc15", "#7c2d12", "#7c2d12")), -0.75, 3.4, 0);
+  bx(g, 2.2, 0.8, 0.1, tmat(TX.textTex("BAR", "#facc15", "#7c2d12", "#7c2d12")), -0.2, 3.4, 1.9);
+  for (const z of [-1, 0, 1]) {
+    cy(g, 0.05, 0.05, 0.8, 5, 0x9ca3af, -1.0, 0.4, z);
+    cy(g, 0.22, 0.22, 0.08, 8, 0xdc2626, -1.0, 0.82, z);
+  }
+  return g;
+}
+export function mallFacade(w = 34) {
+  const g = new THREE.Group();
+  bx(g, w, 12, 18, 0xe9d5b5, 0, 6, -9);
+  bx(g, w + 0.6, 0.8, 18.6, 0xc2410c, 0, 12.4, -9);
+  const n = 7, sp = w / n;
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + sp * (i + 0.5);
+    bx(g, sp * 0.6, 4.6, 0.3, 0x3f2a1d, x, 2.3, 0.05);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(sp * 0.33, 0.35, 5, 10, Math.PI), mat(0xc2410c));
+    arch.position.set(x, 4.6, 0.25);
+    arch.castShadow = true;
+    g.add(arch);
+    bx(g, sp * 0.62, sp * 0.3, 0.2, 0x3f2a1d, x, 4.6 + sp * 0.12, 0.08);
+  }
+  for (let i = 0; i <= n; i++) bx(g, 0.7, 6.5, 0.6, 0xc2410c, -w / 2 + sp * i, 3.25, 0.3);
+  bx(g, 16, 2.6, 0.4, tmat(TX.textTex("PORTO ALLEGRO", "#c2410c", "#fef3c7", "#fef3c7")), 0, 9.2, 0.25);
+  return g;
+}
+export function asilo() {
+  const g = makeBuilding({ w: 14, h: 6.5, d: 22, wall: "#fef3c7", style: "shutter", roof: "flat", face: -1 });
+  const cols = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7];
+  cols.forEach((c, i) => bx(g, 0.25, 0.4, 22, c, -7.1, 0.3 + i * 0.4, 0));
+  bx(g, 0.3, 1.5, 12, tmat(TX.textTex("ASILO NIDO", "#ec4899", "#ffffff", "#facc15")), -7.3, 7.6, 0);
+  return g;
+}
+export function rainbowGate(width) {
+  const g = new THREE.Group();
+  const cols = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7];
+  cols.forEach((c, i) => {
+    const a = new THREE.Mesh(new THREE.TorusGeometry(width / 2 - i * 0.3, 0.16, 4, 14, Math.PI), mat(c));
+    a.castShadow = true;
+    g.add(a);
+  });
+  return g;
+}
+
+Object.assign(OBS, {
+  vendor: { make: vendor, hw: 0.4, hd: 0.3, h: 2.0, kind: "big" },
+  grill: { make: grill, hw: 0.9, hd: 0.3, h: 1.25, kind: "big" },
+  parkedcar: { make: parkedCar, hw: 1.5, hd: 2.1, h: 1.5, kind: "big" },
+  bicycle: { make: bicycle, hw: 0.35, hd: 0.8, h: 2.0, kind: "big" },
+  monopattino: { make: monopattino, hw: 0.3, hd: 0.55, h: 2.0, kind: "big" },
+  moto: { make: moto, hw: 0.4, hd: 0.85, h: 2.0, kind: "big" },
+});
+
 // ---------- BUILDINGS ----------
-function uvBox(w, h, d, unit) {
+export function uvBox(w, h, d, unit) {
   const g = new THREE.BoxGeometry(w, h, d);
   const uv = g.attributes.uv;
   const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];

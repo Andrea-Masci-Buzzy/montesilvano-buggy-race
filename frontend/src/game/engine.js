@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { buildWorld } from "./world";
-import { makePlayer, makeCar, CAR_COLORS, animatePerson } from "./models";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { makePlayer, makeCar, CAR_COLORS, animatePerson, uvBox } from "./models";
+import { facadeTex } from "./textures";
 import { DIFF } from "./levels";
 import { audio } from "./audio";
 
@@ -21,6 +23,7 @@ export class Game {
   constructor({ container, overlay, level, difficulty, cb }) {
     this.L = level;
     this.D = DIFF[difficulty];
+    this.traffic = Math.round(DIFF[difficulty].traffic * (level.traffic ?? 1));
     this.cb = cb;
     this.container = container;
     this.overlay = overlay;
@@ -85,15 +88,34 @@ export class Game {
 
   makeMountains() {
     const g = new THREE.Group();
-    const cols = [0x93c5fd, 0x7fb3e8, 0xa5c8f0];
-    for (let i = 0; i < 9; i++) {
-      const h = 40 + Math.random() * 50;
-      const m = new THREE.Mesh(new THREE.ConeGeometry(30 + Math.random() * 30, h, 5), new THREE.MeshLambertMaterial({ color: cols[i % 3], flatShading: true, fog: false }));
-      m.position.set(-160 + i * 40, h / 2 - 5, 0);
-      g.add(m);
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(9, 12, 5), new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true, fog: false }));
-      cap.position.set(m.position.x, h - 10, 0);
-      g.add(cap);
+    const walls = [0xf5e6c8, 0xf8fafc, 0xe9d5b5, 0xfde4cf, 0xdbeafe];
+    const glass = new THREE.MeshLambertMaterial({ map: facadeTex("#f1e4c8", "hotel"), fog: false });
+    const roofM = new THREE.MeshLambertMaterial({ color: 0xc2410c, flatShading: true, fog: false });
+    const balM = new THREE.MeshLambertMaterial({ color: 0xffffff, fog: false });
+    for (let i = 0; i < 11; i++) {
+      const w = 14 + Math.random() * 8, h = 50 + Math.random() * 45, x = -170 + i * 34 + Math.random() * 8, z = -Math.random() * 30;
+      const t = new THREE.Group();
+      const tex = glass.clone();
+      tex.color = new THREE.Color(walls[i % walls.length]);
+      const body = new THREE.Mesh(uvBox(w, h, w, 3.2), tex);
+      body.position.y = h / 2;
+      t.add(body);
+      const parts = [];
+      for (let y = 4; y < h - 2; y += 3.2) {
+        parts.push(new THREE.BoxGeometry(w + 1.6, 0.3, 0.9).translate(0, y, w / 2 + 0.45));
+        parts.push(new THREE.BoxGeometry(w + 1.6, 0.8, 0.15).translate(0, y + 0.5, w / 2 + 0.9));
+      }
+      t.add(new THREE.Mesh(mergeGeometries(parts), balM));
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(0.7071, 1, 4).rotateY(Math.PI / 4), roofM);
+      const rh = 14 + Math.random() * 14;
+      roof.scale.set(w + 1, rh, w + 1);
+      roof.position.y = h + rh / 2;
+      t.add(roof);
+      const spire = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6, 0.5), roofM);
+      spire.position.y = h + rh + 2.5;
+      t.add(spire);
+      t.position.set(x, 0, z);
+      g.add(t);
     }
     return g;
   }
@@ -338,6 +360,7 @@ export class Game {
 
   updateWorld(dt) {
     const p = this.p, W = this.W;
+    for (const f of W.animated) f(dt, p.z);
     for (const o of W.obstacles) {
       const dz = o.z - p.z;
       if (dz > 30 || dz < -170) continue;
@@ -384,10 +407,19 @@ export class Game {
         o.mesh.rotation.y = o.vx > 0 ? -Math.PI / 2 : Math.PI / 2;
       }
       o.base = this.W.heightAt(o.x);
+    } else if (o.ai === "weave") {
+      o.z += o.vz * dt;
+      o.t = (o.t || 0) + dt;
+      o.x = o.cx + Math.sin(o.t * o.wf + o.phase) * o.amp;
+      o.base = this.W.heightAt(o.x);
+      o.mesh.rotation.y = (o.vz > 0 ? Math.PI : 0) + Math.cos(o.t * o.wf + o.phase) * 0.35 * (o.vz > 0 ? 1 : -1);
+      o.mesh.position.set(o.x, o.base, o.z);
+      return;
     } else if (o.ai === "chase") {
       const dz = p.z - o.z;
       if (dz < 40 && dz > -2) {
-        if (!o.barked) { o.barked = true; audio.play("bark"); }
+        o.barkT = (o.barkT ?? 0) - dt;
+        if (o.barkT <= 0) { o.barkT = 1.2 + Math.random(); audio.play("bark"); }
         const tx = Math.max(o.x0, Math.min(o.x1, p.x));
         const vx = Math.sign(tx - o.x) * Math.min(4.5, Math.abs(tx - o.x) * 3);
         o.x += vx * dt;
@@ -423,7 +455,7 @@ export class Game {
   updateTraffic(dt) {
     const p = this.p, W = this.W, rng = Math.random;
     let tries = 0;
-    while (this.cars.length < this.D.traffic && tries++ < 4 && -p.z < W.len - 40) {
+    while (W.lanes.length && this.cars.length < this.traffic && tries++ < 4 && -p.z < W.len - 40) {
       const lane = W.lanes[(rng() * W.lanes.length) | 0];
       const z = p.z - (lane.dir < 0 ? 80 + rng() * 120 : 140 + rng() * 90);
       if (this.cars.some((c) => c.lane === lane && Math.abs(c.z - z) < 16)) continue;

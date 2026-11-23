@@ -11,7 +11,8 @@ export function buildWorld(scene, L, diff, rng) {
   const total = zStart - zEnd, cz = (zStart + zEnd) / 2;
   const R = (a, b) => a + rng() * (b - a);
   const pick = (arr) => arr[(rng() * arr.length) | 0];
-  const W = { len, obstacles: [], powerups: [], blocks: [], bounds: L.bounds, lanes: L.lanes };
+  const W = { len, obstacles: [], powerups: [], blocks: [], animated: [], bounds: L.bounds, lanes: L.lanes };
+  diff = { ...diff, dens: diff.dens * (L.dens ?? 1) };
   W.heightAt = (x) => {
     for (const zn of L.zones) if (x >= zn.x0 && x < zn.x1) return ZH[zn.type];
     return 0.3;
@@ -37,12 +38,16 @@ export function buildWorld(scene, L, diff, rng) {
     const mesh = MD.bakeAnimated(def.make(rng, opt));
     const base = W.heightAt(x);
     put(mesh, x, base, z, opt.rot || 0, true);
-    const o = { type, mesh, x, z, base, hw: opt.hw ?? def.hw, hd: opt.hd ?? def.hd, h: def.h, kind: def.kind, ai: opt.ai || null, vx: opt.vx || 0, vz: opt.vz || 0, x0: opt.x0, x1: opt.x1, alive: true, phase: rng() * 6 };
+    const o = { type, mesh, x, z, base, hw: opt.hw ?? def.hw, hd: opt.hd ?? def.hd, h: def.h, kind: def.kind, ai: opt.ai || null, vx: opt.vx || 0, vz: opt.vz || 0, x0: opt.x0, x1: opt.x1, alive: true, phase: rng() * 6, ...(opt.extra || {}) };
     W.obstacles.push(o);
     return o;
   };
   const free = (x, z, r = 2.5) => !W.obstacles.some((o) => Math.abs(o.z - z) < o.hd + r && Math.abs(o.x - x) < o.hw + r * 0.6);
-  const ctx = { scene, L, W, R, pick, add, free, put, rng, len, diff };
+  const fixed = (mesh, x, z, hw, hd, h = 3, rot = 0) => {
+    put(mesh, x, W.heightAt(x), z, rot);
+    W.obstacles.push({ type: "fixed", mesh, x, z, base: W.heightAt(x), hw, hd, h, kind: "big", alive: true, fixed: true });
+  };
+  const ctx = { scene, L, W, R, pick, add, free, put, fixed, rng, len, diff };
 
   // ground
   const base = new THREE.Mesh(new THREE.PlaneGeometry(500, total), MD.mat(L.ground));
@@ -181,15 +186,41 @@ function scatter(ctx, types, x0, x1, z0, z1, gapA, gapB) {
   }
 }
 
+function parkFinish(ctx, x0, x1, label) {
+  const { put, len, rng, R, L } = ctx;
+  for (const zn of L.zones) {
+    if (zn.type === "beach") continue;
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(zn.x1 - zn.x0, 130), MD.tmat(TX.grassTex()));
+    g.rotation.x = -Math.PI / 2;
+    g.position.set((zn.x0 + zn.x1) / 2, ZH[zn.type] + 0.03, -len - 71);
+    g.receiveShadow = true;
+    ctx.scene.add(g);
+  }
+  const gate = new THREE.Group();
+  for (const s of [x0, x1]) MD.bx(gate, 1.4, 5, 1.4, 0xa16207, s, 2.5, 0);
+  MD.bx(gate, x1 - x0, 1.4, 0.4, MD.tmat(TX.textTex(label, "#166534", "#fef9c3", "#fef9c3")), (x0 + x1) / 2, 5.8, 0);
+  put(gate, 0, 0, -len - 10);
+  for (let z = -len - 14; z > -len - 130; z -= 9) {
+    for (const x of [x0 + 2.5, x1 - 2.5]) put(MD.bench(), x, ctx.W.heightAt(x), z, x < 0 ? -Math.PI / 2 : Math.PI / 2);
+    put(MD.tree(rng), R(x0 + 4, x1 - 4), 0, z - 4);
+    put(MD.tree(rng), x0 - R(2, 8), 0, z);
+    put(MD.tree(rng), x1 + R(2, 8), 0, z - 3);
+  }
+}
+
 const POP = {
   vestina(ctx) {
-    const { R, pick, add, free, put, len, W, rng } = ctx;
+    const { R, pick, add, free, put, fixed, len, W, rng, scene } = ctx;
     const house = () => ({ w: R(8, 11), h: R(7, 13), d: R(8, 12), wall: pick(PASTEL), style: "shutter", roof: rng() < 0.6 ? "tile" : "flat", gap: R(0.5, 2), awning: rng() < 0.4 ? pick([["#16a34a", "#ffffff"], ["#dc2626", "#ffffff"], ["#2563eb", "#ffffff"]]) : null });
     row(ctx, 1, -12.6, 40, -len + 30, house);
-    row(ctx, -1, 12.6, 40, -len + 30, house);
+    row(ctx, -1, 12.6, 40, 7, house);
+    row(ctx, -1, 12.6, -13, -len + 30, house);
+    // Poste Italiane start
+    put(MD.posteOffice(), 17.6, 0, -3);
+    fixed(MD.posteCounter(), 11.0, -1.5, 0.5, 1.2, 2.5);
+    put(MD.makeSign("POSTE ITALIANE", "#1d4ed8", "#facc15", 3.2, 0.8), 7.6, 0.3, 4, Math.PI / 2);
     lamps(ctx, -11.85);
     lamps(ctx, 11.85);
-    put(MD.makeSign("VIA VESTINA", "#1d4ed8", "#ffffff", 3.2, 0.8), 11.8, 0.3, 6, Math.PI / 2);
     // monument park island
     const iz0 = -560, iz1 = -650, icz = (iz0 + iz1) / 2;
     const park = new THREE.Group();
@@ -204,33 +235,43 @@ const POP = {
     for (let dz = -38; dz <= 38; dz += 12) { const t = MD.tree(rng); t.position.set(dz % 24 ? -1.6 : 1.6, 0.4, dz); park.add(t); }
     put(park, 0, 0, icz);
     W.obstacles.push({ type: "park", mesh: park, x: 0, z: icz, base: 0, hw: 3.7, hd: 45, h: 9, kind: "big", alive: true, fixed: true });
-    W.blocks.push({ x0: -3.8, x1: 3.8, z0: icz - 45, z1: icz + 45 });
     put(MD.makeSign("MONUMENTO", "#166534", "#ffffff", 3, 0.7), 0, 0.4, iz0 + 18);
-    // market
-    for (let z = -270; z > -960; z -= R(13, 20) / ctx.diff.dens) {
-      const s = rng() < 0.5 ? -1 : 1;
-      const x = s * R(8.4, 11);
-      if (free(x, z, 3)) add("stall", x, z, { rot: s < 0 ? 0 : Math.PI });
+    // market: stalls on sidewalks and road, vendors next to stalls
+    const stallAt = (x, z) => {
+      if (!free(x, z, 3)) return;
+      add("stall", x, z, { rot: x < 0 ? 0 : Math.PI });
+      if (rng() < 0.6) {
+        const vx = x + (x < 0 ? 1.2 : -1.2);
+        if (free(vx, z + 1.8, 0.6)) add("vendor", vx, z + R(-0.8, 0.8), { rot: x < 0 ? -Math.PI / 2 : Math.PI / 2 });
+      }
+    };
+    for (let z = -230; z > -980; z -= R(14, 22) / ctx.diff.dens) stallAt(pick([-1, 1]) * R(8.4, 11), z);
+    for (let z = -250; z > -980; z -= R(22, 34) / ctx.diff.dens) {
+      if (z < -540 && z > -670) continue;
+      stallAt(pick([-1, 1]) * R(1.5, 5.5), z);
     }
-    for (let z = -280; z > -960; z -= R(30, 50)) {
+    for (let z = -280; z > -960; z -= R(40, 60)) {
       if (z < -525 && z > -685) continue;
       const x = pick([-1, 1]) * 5.6;
       if (free(x, z, 3)) add("van", x, z, { rot: x < 0 ? Math.PI : 0 });
     }
-    put(MD.makeBanner("MERCATO", -12.3, 12.3, "#f97316"), 0, 0, -262);
-    walkers(ctx, "elder", -11, -7.6, -30, -len + 20, 14, 24);
-    walkers(ctx, "elder", 7.6, 11, -30, -len + 20, 14, 24);
-    walkers(ctx, "person", -11, -7.6, -40, -len + 20, 40, 60);
-    scatter(ctx, ["crate", "crate", "bin"], -11, 11, -40, -len + 20, 18, 30);
-    // park entrance finish
-    for (const s of [-1, 1]) {
-      for (let k = 0; k < 6; k++) put(MD.tree(rng), s * R(14, 22), 0, -len - 15 - k * 8);
+    // arrosticini grills with smoke
+    for (const gz of [-140, -470, -760, -1050]) {
+      const gx = pick([-1, 1]) * R(8.5, 10.5);
+      if (!free(gx, gz, 2.5)) continue;
+      add("grill", gx, gz, { rot: Math.PI / 2 });
+      add("vendor", gx + (gx < 0 ? -1.0 : 1.0), gz, { rot: gx < 0 ? -Math.PI / 2 : Math.PI / 2 });
+      const sm = MD.smoke();
+      sm.position.set(gx, W.heightAt(gx), gz);
+      scene.add(sm);
+      W.animated.push((dt, pz) => { if (Math.abs(pz - gz) < 120) MD.animateSmoke(sm, dt); });
+      put(MD.makeSign("ARROSTICINI", "#dc2626", "#fef9c3", 2.4, 0.6), gx + (gx < 0 ? -1.6 : 1.6), W.heightAt(gx), gz - 1.5, Math.PI / 2);
     }
-    const gate = new THREE.Group();
-    for (const s of [-1, 1]) MD.bx(gate, 1.4, 5, 1.4, 0xe7e5e4, s * 13.5, 2.5, 0);
-    MD.bx(gate, 28, 1.4, 0.4, MD.tmat(TX.textTex("INGRESSO PARCO", "#166534", "#fef9c3", "#fef9c3")), 0, 5.8, 0);
-    put(gate, 0, 0, -len - 22);
-    for (let k = 0; k < 10; k++) put(MD.tree(rng), R(-12, 12), 0, -len - 32 - k * 6);
+    put(MD.makeBanner("MERCATO", -12.3, 12.3, "#f97316"), 0, 0, -222);
+    walkers(ctx, "elder", -11, -7.6, -30, -len + 20, 16, 28);
+    walkers(ctx, "elder", 7.6, 11, -30, -len + 20, 16, 28);
+    scatter(ctx, ["crate", "crate", "bin"], -11, 11, -40, -len + 20, 18, 30);
+    parkFinish(ctx, -12.5, 12.5, "PARCO VERDE");
   },
 
   corso(ctx) {
@@ -239,14 +280,12 @@ const POP = {
     row(ctx, -1, 13.6, 40, -len + 50, () => ({ w: R(9, 11), h: R(6, 9), d: R(9, 12), wall: pick(["#fef3c7", "#fde68a", "#fed7aa", "#fecaca"]), style: "shutter", roof: "tile", gap: R(1, 3), awning: rng() < 0.3 ? ["#dc2626", "#ffffff"] : null }));
     lamps(ctx, -12.85, 24);
     lamps(ctx, 12.85, 24);
-    // home gate start
     const gate = new THREE.Group();
     for (const s of [-1, 1]) MD.bx(gate, 0.7, 2.6, 0.7, 0xfef3c7, 0, 1.3, s * 1.8);
     for (let k = -4; k <= 4; k++) MD.bx(gate, 0.08, 2, 0.08, 0x111827, 0, 1, k * 0.38);
     MD.bx(gate, 0.1, 0.1, 3, 0x111827, 0, 2, 0);
-    put(gate, 13.2, 0.3, 4);
+    put(gate, 13.2, 0.3, 1);
     put(MD.makeSign("CORSO UMBERTO", "#1d4ed8", "#ffffff", 3.4, 0.8), -12.6, 0.3, 4, Math.PI / 2);
-    // crosswalks with pedestrians
     for (let z = -110; z > -len + 40; z -= 140) {
       for (let k = 0; k < 7; k++) {
         const s = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 4), MD.mat(0xf8fafc));
@@ -259,7 +298,6 @@ const POP = {
         add("person", R(-6, 6), z + R(-1.2, 1.2), { ai: "cross", vx: dir * R(1.4, 2.2), x0: -7.5, x1: 7.5, rot: dir > 0 ? -Math.PI / 2 : Math.PI / 2 });
       }
     }
-    // roadworks
     const lanes = [-5.25, -1.75, 1.75, 5.25];
     for (let z = -170; z > -len + 60; z -= R(110, 150) / ctx.diff.dens) {
       const lx = pick(lanes);
@@ -270,12 +308,21 @@ const POP = {
         add("cone", lx - 1.5, z - k * 2.2);
         add("cone", lx + 1.5, z - k * 2.2);
       }
-      const sx = lx < 0 ? -7.8 : 7.8;
-      const sg = add("lavori", sx, z + 4, {});
-      sg.hw = 0.9;
+      add("lavori", lx < 0 ? -7.8 : 7.8, z + 4, {});
       const pile = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.0, 6), MD.mat(0x9ca3af));
       put(pile, lx, 0.5, z - 4.5);
       W.blocks.push({ x0: lx - 1.6, x1: lx + 1.6, z0: z - 9.5, z1: z + 0.5 });
+    }
+    // crashed / badly parked cars jutting onto the sidewalk
+    for (let z = -90; z > -len + 50; z -= R(60, 95) / ctx.diff.dens) {
+      const s = pick([-1, 1]);
+      const x = s * 7.4;
+      if (!free(x, z, 4)) continue;
+      const o = add("parkedcar", x, z, { rot: s * R(0.35, 0.6) + (s > 0 ? 0 : Math.PI) });
+      o.mesh.position.y = 0.15;
+      o.mesh.rotation.z = s * 0.06;
+      o.base = 0;
+      W.blocks.push({ x0: s > 0 ? 3.6 : -9, x1: s > 0 ? 9 : -3.6, z0: z - 2.5, z1: z + 2.5 });
     }
     scatter(ctx, ["pothole"], -6.3, 6.3, -50, -len + 20, 22, 40);
     for (let z = -130; z > -len + 60; z -= R(90, 130)) {
@@ -290,21 +337,20 @@ const POP = {
     walkers(ctx, "person", -12.2, -7.6, -30, -len + 20, 18, 30);
     walkers(ctx, "person", 7.6, 12.2, -30, -len + 20, 18, 30);
     scatter(ctx, ["bin", "crate"], -12, 12, -60, -len + 20, 40, 60);
-    // school finish
-    const school = MD.makeBuilding({ w: 16, h: 11, d: 30, wall: "#fde68a", style: "modern", roof: "flat", face: -1 });
-    put(school, 22, 0, -len - 18);
-    MD.bx(school, 0.3, 1.6, 14, MD.tmat(TX.textTex("SCUOLA ELEMENTARE", "#1d4ed8", "#ffffff", "#ffffff")), -8.2, 8.5, 0);
+    // Asilo finish
+    put(MD.asilo(), 20.6, 0, -len - 8);
+    const rb = MD.rainbowGate(6);
+    put(rb, 10, 0.3, -len - 4);
+    for (let k = 0; k < 6; k++) put(MD.tree(rng), 16 + k * 2.5, 0, -len - 24 - k * 3);
     put(MD.makeBuilding({ w: 26, h: 9, d: 12, wall: "#fecaca", style: "shutter", roof: "tile" }), 0, 0, -len - 50);
   },
 
   lungomare(ctx) {
-    const { R, pick, add, free, put, len, W, rng, scene } = ctx;
-    row(ctx, 1, -11.6, -40, -len + 20, () => ({ w: R(14, 18), h: R(22, 42), d: R(16, 22), wall: pick(["#f8fafc", "#fef3c7", "#e0f2fe", "#ffe4e6", "#fde68a"]), style: "hotel", balcony: true, gap: R(3, 6) }));
-    const mall = MD.makeBuilding({ w: 26, h: 14, d: 70, wall: "#e2e8f0", style: "modern", face: 1 });
-    put(mall, -11.6 - 13, 0, 10);
-    MD.bx(mall, 0.4, 3, 30, MD.tmat(TX.textTex("PORTO ALLEGRO", "#0ea5e9", "#ffffff", "#ffffff")), 13.3, 11, 0);
+    const { R, pick, add, free, put, fixed, len, W, rng, scene } = ctx;
+    row(ctx, 1, -11.6, 40, -len + 20, () => ({ w: R(14, 18), h: R(22, 42), d: R(16, 22), wall: pick(["#f8fafc", "#fef3c7", "#e0f2fe", "#ffe4e6", "#fde68a"]), style: "hotel", balcony: true, gap: R(3, 6) }));
     lamps(ctx, -10.85, 22);
-    // sea
+    // retro bar start
+    fixed(MD.retroBar(), 13.4, -0.5, 1.0, 2.0, 3);
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(400, len + 400), new THREE.MeshLambertMaterial({ color: 0x0ea5e9 }));
     sea.rotation.x = -Math.PI / 2;
     sea.position.set(234, 0.2, -len / 2);
@@ -313,7 +359,6 @@ const POP = {
     foam.rotation.x = -Math.PI / 2;
     foam.position.set(34.5, 0.33, -len / 2);
     scene.add(foam);
-    // bike path
     const bt = TX.bikeTex().clone();
     bt.needsUpdate = true;
     bt.repeat.set(1, (len + 180) / 8);
@@ -322,38 +367,47 @@ const POP = {
     bike.position.set(13.2, 0.315, -len / 2);
     bike.receiveShadow = true;
     scene.add(bike);
-    // median palms
     for (let z = -6; z > -len - 60; z -= 12) add("palm", 0, z, {});
-    // beach umbrellas
     for (let z = 0; z > -len - 60; z -= R(5, 8)) for (let x = 17; x < 32; x += R(5, 8)) put(MD.beachUmbrella(rng), x + R(-1, 1), 0.3, z + R(-1, 1));
-    // promenade
     for (let z = -40; z > -len + 20; z -= R(35, 60) / ctx.diff.dens) {
-      const x = R(9, 14);
+      const x = R(9, 12);
       if (free(x, z, 3)) add("palm", x, z, {});
     }
-    for (let z = -70; z > -len + 30; z -= R(45, 70) / ctx.diff.dens) {
+    // barking dogs
+    for (let z = -60; z > -len + 30; z -= R(30, 50) / ctx.diff.dens) {
       const x = pick([R(8.8, 14), R(-10.4, -8.6)]);
       if (free(x, z, 3)) add("dog", x, z, { ai: "chase", x0: x > 0 ? 8.5 : -10.5, x1: x > 0 ? 14.5 : -8.4 });
     }
-    for (let z = -50; z > -len + 20; z -= R(22, 34) / ctx.diff.dens) {
-      const x = R(9, 14);
+    for (let z = -50; z > -len + 20; z -= R(26, 40) / ctx.diff.dens) {
+      const x = R(9, 12.5);
       const dir = rng() < 0.5 ? -1 : 1;
-      if (free(x, z, 2.5)) add("tourist", x, z, { ai: "cross", vx: dir * R(0.8, 1.4), x0: 8.6, x1: 14.4, rot: dir > 0 ? -Math.PI / 2 : Math.PI / 2 });
+      if (free(x, z, 2.5)) add("tourist", x, z, { ai: "cross", vx: dir * R(0.8, 1.4), x0: 8.6, x1: 12.6, rot: dir > 0 ? -Math.PI / 2 : Math.PI / 2 });
+    }
+    // weaving bikes, e-scooters and motor scooters
+    const weaver = (type, cx, amp, vz, z) => {
+      if (!free(cx, z, 3)) return;
+      add(type, cx, z, { ai: "weave", extra: { cx, amp, wf: R(0.6, 1.3), vz } });
+    };
+    for (let z = -70; z > -len + 40; z -= R(28, 45) / ctx.diff.dens) {
+      const r = rng();
+      if (r < 0.3) weaver("bicycle", 13.2, 0.8, pick([-1, 1]) * R(4, 7), z);
+      else if (r < 0.55) weaver("monopattino", pick([10.2, 13.2]), 1.2, -R(4, 8), z);
+      else if (r < 0.8) weaver("moto", pick([3, 6]), 1.4, -R(9, 14), z);
+      else weaver("moto", pick([-3, -6]), 1.4, R(8, 12), z);
     }
     walkers(ctx, "person", -10.4, -8.6, -30, -len + 20, 30, 50);
     scatter(ctx, ["ball"], 9, 14, -60, -len + 20, 50, 80);
-    scatter(ctx, ["pothole"], -7.4, -1.6, -80, -len + 20, 60, 90);
-    scatter(ctx, ["pothole"], 1.6, 7.4, -80, -len + 20, 60, 90);
-    for (let z = -150; z > -len + 60; z -= R(110, 160)) {
+    scatter(ctx, ["pothole"], -7.4, -1.6, -80, -len + 20, 50, 80);
+    scatter(ctx, ["pothole"], 1.6, 7.4, -80, -len + 20, 50, 80);
+    for (let z = -150; z > -len + 60; z -= R(100, 150)) {
       const x = pick([-6, -3, 3, 6]);
       if (free(x, z, 4)) add("ramp", x, z);
     }
-    // beach bar finish
-    const bar = new THREE.Group();
-    MD.bx(bar, 6, 3.2, 5, 0x0ea5e9, 0, 1.6, 0);
-    MD.bx(bar, 7, 0.4, 6, 0xfacc15, 0, 3.4, 0);
-    MD.bx(bar, 0.3, 1.4, 6, MD.tmat(TX.textTex("BEACH BAR", "#f97316", "#ffffff", "#ffffff")), -3.2, 4.3, 0);
-    put(bar, 12, 0.3, -len - 14);
-    for (let k = 0; k < 4; k++) put(MD.beachUmbrella(rng), 9 + k * 1.8, 0.3, -len - 22 - k * 2);
+    // Porto Allegro mall finish
+    put(MD.mallFacade(36), 2, 0, -len - 30);
+    for (let z = -len + 60; z > -len - 28; z -= 8) {
+      put(MD.palm(rng), 14.2, 0.3, z);
+      put(MD.palm(rng), -10.8, 0.3, z);
+    }
   },
 };
