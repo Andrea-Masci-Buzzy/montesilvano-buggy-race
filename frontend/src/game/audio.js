@@ -93,6 +93,7 @@ class ChipAudio {
       el._base = el.volume = key === "menu" ? 0.55 : 0.5;
       el.muted = this.muted;
       el.addEventListener("error", () => {});
+      el.addEventListener("playing", () => (el._blocked = false));
       this.tracks[key] = el;
     }
     return this.tracks[key];
@@ -102,10 +103,17 @@ class ChipAudio {
     for (const t of Object.values(this.tracks)) if (t !== el) this.halt(t);
     if (el._fade) { clearInterval(el._fade); el._fade = null; el.volume = el._base; }
     this.current = el;
-    if (!el.paused) return;
+    if (!el.paused && !el._blocked) return;
     if (name !== "title") el.currentTime = 0;
+    this.tryPlay(el);
+  }
+  tryPlay(el) {
     const pr = el.play();
-    if (pr && pr.catch) pr.catch(() => {});
+    if (pr && pr.catch) pr.catch(() => { if (this.current === el) el._blocked = true; });
+  }
+  unlock() {
+    const el = this.current;
+    if (el && (el.paused || el._blocked) && !el._fade) this.tryPlay(el);
   }
   halt(el, fade = el === this.tracks?.menu) {
     if (el.paused) { if (!el._fade) el.currentTime = 0; return; }
@@ -120,7 +128,7 @@ class ChipAudio {
     }, 30);
   }
   stopMusic() {
-    if (this.tracks) Object.values(this.tracks).forEach((t) => this.halt(t));
+    if (this.tracks) Object.values(this.tracks).forEach((t) => { t._blocked = false; this.halt(t); });
     this.current = null;
   }
   pauseMusic() {
@@ -131,9 +139,14 @@ class ChipAudio {
   }
   isPlaying(name) {
     const el = this.tracks && this.tracks[name === "title" ? "menu" : "race"];
-    return !!el && !el.paused && !el._fade;
+    return !!el && !el.paused && !el._fade && !el._blocked;
   }
 }
 
 export const audio = new ChipAudio();
-if (typeof window !== "undefined") window.__mbpAudio = audio;
+if (typeof window !== "undefined") {
+  window.__mbpAudio = audio;
+  const unlock = () => { audio.ensure(); audio.unlock(); };
+  window.addEventListener("pointerdown", unlock, true);
+  window.addEventListener("keydown", unlock, true);
+}

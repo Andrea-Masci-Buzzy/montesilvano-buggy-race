@@ -564,7 +564,8 @@ export class Game {
     const lifeBonus = win ? this.lives * 300 : 0;
     const total = Math.floor((this.score + timeBonus + lifeBonus) * this.D.mult);
     this.result = { win, reason, base: Math.floor(this.score), timeBonus, lifeBonus, mult: this.D.mult, score: total, timeLeft: this.time, lives: this.lives };
-    audio.stopMusic();
+    if (win) audio.stopMusic();
+    else audio.startMusic("title");
     audio.play(win ? "win" : "lose");
     if (win) this.event("ARRIVO!", "Finish line", "#86EFAC");
     else this.event(reason === "time" ? "TEMPO SCADUTO!" : "GAME OVER", reason === "time" ? "Time up" : "No hearts left", "#F87171");

@@ -27,7 +27,6 @@ function App() {
   useEffect(() => {
     const menu = screen !== "game";
     const kick = () => {
-      audio.ensure();
       if (menu && !audio.isPlaying("title")) audio.startMusic("title");
     };
     if (menu) audio.startMusic("title");
