@@ -23,3 +23,9 @@
 ## Backlog
 - P1: Unlockable levels / championship mode; ghost of best run
 - P2: Minimap, more pedestrian variety, rear-view mirror, gamepad support
+
+## Update (2026-12)
+- Title renamed "MONTESILVANO BUGGY RACE", new subtitle; pointed-roof skyscraper horizon
+- L1 no traffic, Poste Italiane start, Parco Verde finish, road stalls, vendors, arrosticini grills with smoke
+- L2 Asilo Nido finish, parked/crashed cars on sidewalk; L3 retro BAR start, Porto Allegro mall finish, bikes/monopattini/scooters, barking dogs
+- Background music: user MP3s (menu: asphalt_teeth, race: Redline_Torque) via HTML5 Audio with fade, pause/resume, autoplay unlock

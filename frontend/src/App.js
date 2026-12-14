@@ -27,9 +27,10 @@ function App() {
   useEffect(() => {
     const menu = screen !== "game";
     const kick = () => {
-      if (menu && !audio.timer) audio.startMusic("title");
+      audio.ensure();
+      if (menu && !audio.isPlaying("title")) audio.startMusic("title");
     };
-    if (menu && audio.ctx) audio.startMusic("title");
+    if (menu) audio.startMusic("title");
     window.addEventListener("pointerdown", kick);
     window.addEventListener("keydown", kick);
     return () => {
@@ -39,7 +40,6 @@ function App() {
   }, [screen]);
 
   const startLevel = (i) => {
-    audio.stopMusic();
     setLevelIdx(i);
     setRunId((r) => r + 1);
     setScreen("game");

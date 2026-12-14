@@ -1,12 +1,9 @@
 const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-const SONGS = {
-  title: { tempo: 118, root: 36, prog: [[0, 0], [7, 0], [9, 1], [5, 0]], lead: [0, 1, 2, 3, 2, 1, null, 2, 0, 1, 2, 4, 2, 1, 0, null] },
-  vestina: { tempo: 128, root: 38, prog: [[0, 0], [5, 0], [7, 0], [5, 0]], lead: [0, null, 2, 1, 3, null, 2, 1, 0, 2, 4, null, 3, 2, 1, null] },
-  corso: { tempo: 142, root: 33, prog: [[0, 1], [8, 0], [3, 0], [10, 0]], lead: [0, 2, 4, 2, 1, 3, 5, 3, 0, 2, 4, 2, 5, 4, 3, 1] },
-  lungomare: { tempo: 152, root: 40, prog: [[0, 0], [9, 1], [5, 0], [7, 0]], lead: [4, 2, 0, 2, 5, 3, 1, 3, 4, 2, 0, 1, 2, 3, 4, 5] },
+const TRACKS = {
+  menu: "https://customer-assets-lqy194kg.emergentagent.net/job_stroller-prix--4i2kw22b/artifacts/f1c8df968351369f_asphalt_teeth.mp3",
+  race: "https://customer-assets-lqy194kg.emergentagent.net/job_stroller-prix--4i2kw22b/artifacts/8f62f7c1411bbb30_Redline_Torque.mp3",
 };
-const BASS = [0, null, 12, 0, null, 0, 12, null, 0, null, 12, 0, null, 7, 12, null];
 
 class ChipAudio {
   constructor() {
@@ -39,6 +36,7 @@ class ChipAudio {
     this.muted = m;
     localStorage.setItem("mbp_muted", m ? "1" : "0");
     if (this.master) this.master.gain.value = m ? 0 : 0.5;
+    if (this.tracks) Object.values(this.tracks).forEach((t) => (t.muted = m));
   }
   tone(f, t, dur, type = "square", vol = 0.2, dest = this.fx, slide = null) {
     const c = this.ctx, o = c.createOscillator(), g = c.createGain();
@@ -85,42 +83,57 @@ class ChipAudio {
     };
     S[name] && S[name]();
   }
+  track(name) {
+    const key = name === "title" ? "menu" : "race";
+    if (!this.tracks) this.tracks = {};
+    if (!this.tracks[key]) {
+      const el = new Audio(TRACKS[key]);
+      el.loop = true;
+      el.preload = "auto";
+      el._base = el.volume = key === "menu" ? 0.55 : 0.5;
+      el.muted = this.muted;
+      el.addEventListener("error", () => {});
+      this.tracks[key] = el;
+    }
+    return this.tracks[key];
+  }
   startMusic(name) {
-    this.stopMusic();
-    if (!this.ensure()) return;
-    this.song = SONGS[name];
-    this.step = 0;
-    this.next = this.ctx.currentTime + 0.08;
-    this.timer = setInterval(() => this.schedule(), 25);
+    const el = this.track(name);
+    for (const t of Object.values(this.tracks)) if (t !== el) this.halt(t);
+    if (el._fade) { clearInterval(el._fade); el._fade = null; el.volume = el._base; }
+    this.current = el;
+    if (!el.paused) return;
+    if (name !== "title") el.currentTime = 0;
+    const pr = el.play();
+    if (pr && pr.catch) pr.catch(() => {});
+  }
+  halt(el, fade = el === this.tracks?.menu) {
+    if (el.paused) { if (!el._fade) el.currentTime = 0; return; }
+    if (el._fade) return;
+    const done = () => { clearInterval(el._fade); el._fade = null; el.pause(); el.currentTime = 0; el.volume = el._base; };
+    if (!fade) { done(); return; }
+    const t0 = performance.now();
+    el._fade = setInterval(() => {
+      const k = (performance.now() - t0) / 250;
+      if (k >= 1) done();
+      else el.volume = el._base * (1 - k);
+    }, 30);
   }
   stopMusic() {
-    if (this.timer) clearInterval(this.timer);
-    this.timer = null;
+    if (this.tracks) Object.values(this.tracks).forEach((t) => this.halt(t));
+    this.current = null;
   }
-  schedule() {
-    const spb = 60 / this.song.tempo / 4;
-    while (this.next < this.ctx.currentTime + 0.12) {
-      this.playStep(this.step, this.next, spb);
-      this.next += spb;
-      this.step++;
-    }
+  pauseMusic() {
+    if (this.current) this.current.pause();
   }
-  playStep(s, t, spb) {
-    const song = this.song, i = s % 16;
-    const [off, minor] = song.prog[Math.floor(s / 16) % song.prog.length];
-    const root = song.root + off;
-    const m = this.music;
-    if (i % 4 === 0) this.tone(160, t, 0.12, "sine", 0.6, m, 40);
-    if (i % 4 === 2) this.noise(t, 0.03, 0.12, 9000, m, "highpass");
-    if (i === 4 || i === 12) this.noise(t, 0.1, 0.25, 1800, m, "bandpass");
-    const b = BASS[i];
-    if (b !== null) this.tone(midi(root + 12 + b), t, spb * 0.9, "triangle", 0.4, m);
-    const p = song.lead[i];
-    if (p !== null && p !== undefined) {
-      const arp = minor ? [0, 3, 7, 12] : [0, 4, 7, 12];
-      this.tone(midi(root + 36 + arp[p % 4] + (p >= 4 ? 12 : 0)), t, spb * 0.8, "square", 0.07, m);
-    }
+  resumeMusic() {
+    if (this.current && this.current.paused) { const pr = this.current.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  }
+  isPlaying(name) {
+    const el = this.tracks && this.tracks[name === "title" ? "menu" : "race"];
+    return !!el && !el.paused && !el._fade;
   }
 }
 
 export const audio = new ChipAudio();
+if (typeof window !== "undefined") window.__mbpAudio = audio;

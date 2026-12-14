@@ -23,7 +23,7 @@ export const TitleScreen = ({ onPlay, onScores, diff, setDiff, muted, toggleMute
           <span className="title-logo-2 block text-5xl sm:text-7xl lg:text-8xl mt-2">BUGGY RACE</span>
         </h1>
         <p className="rise font-plex text-sm sm:text-base text-slate-200 mt-6 max-w-md leading-relaxed" style={{ animationDelay: "160ms" }}>
-          Nonna, mamma e papà di fretta coi passeggini tra mercato, Corso Umberto e lungomare. In ritardo tra le vie di Montesilvano.
+          Nonna, mamma e papà di fretta coi passeggini tra mercato, Corso Umberto e lungomare.
         </p>
         <div className="rise flex flex-col gap-4 mt-10 w-full max-w-sm" style={{ animationDelay: "240ms" }}>
           <button data-testid="play-btn" onClick={onPlay} className="btn-arcade bg-yellow-400 text-black text-sm sm:text-base px-6 py-5 flex items-center justify-between">

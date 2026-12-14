@@ -141,9 +141,9 @@ export class Game {
 
   setPaused(v) {
     this.paused = v;
-    if (v) audio.stopMusic();
+    if (v) audio.pauseMusic();
     else {
-      audio.startMusic(this.L.song);
+      audio.resumeMusic();
       this.clock.getDelta();
     }
   }
