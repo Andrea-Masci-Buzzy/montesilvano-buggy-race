@@ -77,6 +77,14 @@ class ChipAudio {
       tick: () => this.tone(1300, t, 0.04, "square", 0.08),
       ramp: () => this.tone(300, t, 0.35, "square", 0.2, this.fx, 1200),
       bark: () => { this.tone(500, t, 0.08, "sawtooth", 0.15, this.fx, 300); this.tone(520, t + 0.13, 0.08, "sawtooth", 0.15, this.fx, 300); },
+      intro: () => {
+        [0.5, 0.7, 0.9].forEach((d, i) => {
+          this.noise(t + d, 0.1, 0.35, 500);
+          this.tone(150 + i * 40, t + d, 0.18, "square", 0.22, this.fx, 60);
+          this.tone(300 + i * 80, t + d + 0.08, 0.16, "triangle", 0.25, this.fx, 700 + i * 150);
+        });
+        [72, 76, 79, 84, 88].forEach((m, i) => this.tone(midi(m), t + 1.15 + i * 0.07, 0.22, "square", 0.14));
+      },
       select: () => this.tone(660, t, 0.08, "square", 0.15, this.fx, 990),
       win: () => [72, 76, 79, 84, 79, 84, 88].forEach((m, i) => this.tone(midi(m), t + i * 0.11, 0.2, "square", 0.18)),
       lose: () => [67, 63, 60, 55].forEach((m, i) => this.tone(midi(m), t + i * 0.18, 0.3, "triangle", 0.3)),

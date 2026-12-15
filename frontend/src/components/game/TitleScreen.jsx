@@ -2,8 +2,16 @@ import { useEffect } from "react";
 import { Trophy, Play } from "lucide-react";
 import { TITLE_ART } from "@/game/levels";
 import { DiffToggle, SoundToggle } from "./Controls";
+import { BuggyLogo } from "./BuggyLogo";
+import { audio } from "@/game/audio";
+
+let introPlayed = false;
 
 export const TitleScreen = ({ onPlay, onScores, diff, setDiff, muted, toggleMute }) => {
+  useEffect(() => {
+    if (!introPlayed) { introPlayed = true; audio.play("intro"); }
+  }, []);
+
   useEffect(() => {
     const k = (e) => e.code === "Enter" && onPlay();
     window.addEventListener("keydown", k);
@@ -18,10 +26,14 @@ export const TitleScreen = ({ onPlay, onScores, diff, setDiff, muted, toggleMute
         <div className="rise font-arcade text-[10px] text-sky-300 mb-6 tracking-widest">
           ARCADE · MONTESILVANO (PE)
         </div>
-        <h1 data-testid="game-title" aria-label="MONTESILVANO BUGGY RACE" className="rise" style={{ animationDelay: "80ms" }}>
-          <span className="title-logo block text-2xl sm:text-4xl lg:text-5xl">MONTESILVANO</span>
-          <span className="title-logo-gold block text-6xl sm:text-8xl lg:text-9xl mt-3 pr-4">BUGGY</span>
-          <span className="title-logo-race block text-5xl sm:text-7xl lg:text-8xl pr-4">RACE</span>
+        <h1 data-testid="game-title" aria-label="MONTESILVANO BUGGY RACE">
+          <span className="logo-drop block" style={{ animationDelay: "0.1s" }}>
+            <span className="title-logo block text-2xl sm:text-4xl lg:text-5xl">MONTESILVANO</span>
+          </span>
+          <span className="logo-drop block origin-bottom" style={{ animationDelay: "0.3s" }}><BuggyLogo /></span>
+          <span className="logo-drop block origin-bottom" style={{ animationDelay: "0.5s" }}>
+            <span className="title-logo-race block text-5xl sm:text-7xl lg:text-8xl pr-4">RACE</span>
+          </span>
         </h1>
         <div className="rise flex flex-col gap-4 mt-10 w-full max-w-sm" style={{ animationDelay: "240ms" }}>
           <button data-testid="play-btn" onClick={onPlay} className="btn-arcade bg-yellow-400 text-black text-sm sm:text-base px-6 py-5 flex items-center justify-between">
