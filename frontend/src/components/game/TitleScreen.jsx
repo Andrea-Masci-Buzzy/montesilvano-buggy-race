@@ -16,15 +16,13 @@ export const TitleScreen = ({ onPlay, onScores, diff, setDiff, muted, toggleMute
       <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/70 to-transparent" />
       <div className="relative z-10 min-h-full flex flex-col justify-center px-6 sm:px-12 lg:px-20 py-12 max-w-3xl">
         <div className="rise font-arcade text-[10px] text-sky-300 mb-6 tracking-widest">
-          ARCADE 1998 · MONTESILVANO (PE)
+          ARCADE · MONTESILVANO (PE)
         </div>
         <h1 data-testid="game-title" aria-label="MONTESILVANO BUGGY RACE" className="rise" style={{ animationDelay: "80ms" }}>
           <span className="title-logo block text-2xl sm:text-4xl lg:text-5xl">MONTESILVANO</span>
-          <span className="title-logo-2 block text-5xl sm:text-7xl lg:text-8xl mt-2">BUGGY RACE</span>
+          <span className="title-logo-gold block text-6xl sm:text-8xl lg:text-9xl mt-3 pr-4">BUGGY</span>
+          <span className="title-logo-race block text-5xl sm:text-7xl lg:text-8xl pr-4">RACE</span>
         </h1>
-        <p className="rise font-plex text-sm sm:text-base text-slate-200 mt-6 max-w-md leading-relaxed" style={{ animationDelay: "160ms" }}>
-          Nonna, mamma e papà di fretta coi passeggini tra mercato, Corso Umberto e lungomare.
-        </p>
         <div className="rise flex flex-col gap-4 mt-10 w-full max-w-sm" style={{ animationDelay: "240ms" }}>
           <button data-testid="play-btn" onClick={onPlay} className="btn-arcade bg-yellow-400 text-black text-sm sm:text-base px-6 py-5 flex items-center justify-between">
             <span>GIOCA</span>
@@ -43,7 +41,10 @@ export const TitleScreen = ({ onPlay, onScores, diff, setDiff, muted, toggleMute
           PREMI INVIO · PRESS ENTER
         </div>
       </div>
-      <div className="absolute bottom-3 right-4 z-10 font-plex text-[10px] text-white/70">© 1998 ADRIATICO SOFT · CREDIT 01</div>
+      <div className="absolute bottom-3 left-6 sm:left-12 lg:left-20 z-10 font-plex text-[11px] text-slate-200/90 tracking-wide" data-testid="title-credits">
+        created by Andrea e Serena Masci
+      </div>
+      <div className="hidden sm:block absolute bottom-3 right-4 z-10 font-plex text-[10px] text-white/70">ADRIATICO SOFT · CREDIT 01</div>
     </div>
   );
 };

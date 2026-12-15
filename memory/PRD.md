@@ -40,3 +40,4 @@
 ## 2026-12-15 — Vite per difficoltà
 - FACILE = 5 cuori, DIFFICILE = 3 (engine maxLives, HUD dinamico). Verificato game over e riprova.
 - Redline_Torque suona anche durante GIF partenza/arrivo; continua senza riavvio nella gara; fade out dopo GIF arrivo (stopMusic(true)).
+- Title screen: rimosso 1998 e descrizione, logo oro/rosso su 3 righe (MONTESILVANO/BUGGY/RACE), credito "created by Andrea e Serena Masci" in basso a sinistra.
