@@ -34,4 +34,5 @@
 - Livello 3 skyline: Grand Hotel a gradoni (models.js grandHotel, engine makeMountains lungomare).
 - Cutscene GIF partenza/arrivo per livello: game/cutscenes.js (mappa CUTSCENES, L3 = null fino all'upload di 03_partenza/03_arrivo), components/game/Cutscene.jsx, engine `hold` + state "intro" + begin().
 - Arrivo GIF solo su vittoria. Tap per saltare. Tested iteration_5.
-- Backlog: aggiungere 03_partenza/03_arrivo in CUTSCENES.lungomare; hint "tocca per saltare" più leggibile.
+- L3 GIF 03_partenza (BAR) / 03_arrivo (Porto Allegro) collegate; verificati tutti e 3 i livelli.
+- Backlog: hint "tocca per saltare" più leggibile.

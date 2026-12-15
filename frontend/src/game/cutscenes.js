@@ -10,7 +10,10 @@ export const CUTSCENES = {
     start: BASE + "ed03a92f828f948d_02_partenza-ezgif.com-optimize.gif",
     finish: BASE + "d63b92d21ea691ae_02_arrivo-ezgif.com-optimize.gif",
   },
-  lungomare: { start: null, finish: null },
+  lungomare: {
+    start: BASE + "382c27ddd73a7740_03_partenza-ezgif.com-optimize.gif",
+    finish: BASE + "0cdd7be0f5903107_03_arrivo-ezgif.com-optimize.gif",
+  },
 };
 
 export const CUTSCENE_MS = 3000;
