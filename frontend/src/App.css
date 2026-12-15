@@ -63,6 +63,7 @@ body { background: var(--ink); overscroll-behavior: none; }
 .blink-fast { animation: blink 0.5s steps(1) infinite; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.cutscene-in { animation: rise 0.35s ease-out; }
 .rise { animation: rise 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 
 @keyframes popIn {

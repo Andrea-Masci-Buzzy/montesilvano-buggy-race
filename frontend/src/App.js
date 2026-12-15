@@ -6,6 +6,7 @@ import { ScoresScreen } from "@/components/game/ScoresScreen";
 import { GameScreen } from "@/components/game/GameScreen";
 import { LEVELS } from "@/game/levels";
 import { audio } from "@/game/audio";
+import { preloadCutscenes } from "@/game/cutscenes";
 
 function App() {
   const [screen, setScreen] = useState("title");
@@ -36,6 +37,10 @@ function App() {
       window.removeEventListener("pointerdown", kick);
       window.removeEventListener("keydown", kick);
     };
+  }, [screen]);
+
+  useEffect(() => {
+    if (screen === "select") LEVELS.forEach((l) => preloadCutscenes(l.id));
   }, [screen]);
 
   const startLevel = (i) => {

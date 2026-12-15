@@ -6,6 +6,8 @@ import { Hud, PowerBar } from "./Hud";
 import { TouchControls, KeyHints } from "./TouchControls";
 import { EndModal, PauseModal } from "./Modals";
 import { SoundToggle } from "./Controls";
+import { Cutscene } from "./Cutscene";
+import { CUTSCENES } from "@/game/cutscenes";
 
 export const GameScreen = ({ level, diff, muted, toggleMute, onRetry, onNext, onExit }) => {
   const box = useRef(null);
@@ -16,6 +18,9 @@ export const GameScreen = ({ level, diff, muted, toggleMute, onRetry, onNext, on
   const [count, setCount] = useState(null);
   const [paused, setPaused] = useState(false);
   const [result, setResult] = useState(null);
+  const [intro, setIntro] = useState(true);
+  const [outro, setOutro] = useState(false);
+  const scenes = CUTSCENES[level.id] || {};
 
   useEffect(() => {
     const g = new Game({
@@ -23,6 +28,7 @@ export const GameScreen = ({ level, diff, muted, toggleMute, onRetry, onNext, on
       overlay: overlay.current,
       level,
       difficulty: diff,
+      hold: true,
       cb: {
         onHud: setHud,
         onCount: (n) => {
@@ -33,7 +39,10 @@ export const GameScreen = ({ level, diff, muted, toggleMute, onRetry, onNext, on
           setEvents((ev) => [...ev.slice(-1), e]);
           setTimeout(() => setEvents((ev) => ev.filter((x) => x.id !== e.id)), 1300);
         },
-        onEnd: setResult,
+        onEnd: (r) => {
+          if (r.win && scenes.finish) setOutro(true);
+          setResult(r);
+        },
         onPauseToggle: () => {
           if (g.state === "play" || g.state === "count") setPaused((p) => !p);
         },
@@ -85,7 +94,9 @@ export const GameScreen = ({ level, diff, muted, toggleMute, onRetry, onNext, on
           sound={<SoundToggle muted={muted} toggleMute={toggleMute} />}
         />
       )}
-      {result && (
+      {intro && <Cutscene url={scenes.start} kind="start" onDone={() => { setIntro(false); game.current && game.current.begin(); }} />}
+      {outro && <Cutscene url={scenes.finish} kind="finish" onDone={() => setOutro(false)} />}
+      {result && !outro && (
         <EndModal result={result} level={level} diff={diff} isLast={level.num === LEVELS.length} onRetry={onRetry} onNext={onNext} onExit={onExit} />
       )}
     </div>

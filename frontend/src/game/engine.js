@@ -20,7 +20,7 @@ function mulberry32(a) {
 const KEYMAP = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "boost", KeyW: "boost", ShiftLeft: "boost", ShiftRight: "boost", ArrowDown: "brake", KeyS: "brake", Space: "hop" };
 
 export class Game {
-  constructor({ container, overlay, level, difficulty, cb }) {
+  constructor({ container, overlay, level, difficulty, cb, hold = false }) {
     this.L = level;
     this.D = DIFF[difficulty];
     this.traffic = Math.round(DIFF[difficulty].traffic * (level.traffic ?? 1));
@@ -64,7 +64,7 @@ export class Game {
     this.turbo = 100;
     this.boostT = 0; this.shieldT = 0; this.invuln = 0; this.shake = 0; this.curbCd = 0; this.hudT = 0;
     this.cars = [];
-    this.state = "count";
+    this.state = hold ? "intro" : "count";
     this.countT = 3.99;
     this.lastCount = 4;
     this.endT = 0;
@@ -80,10 +80,17 @@ export class Game {
     this.resize();
     this.clock = new THREE.Clock();
     this.updateCamera(1, true);
-    audio.startMusic(level.song);
+    if (hold) audio.stopMusic();
+    else audio.startMusic(level.song);
     window.__mbp = this;
     this.loop = this.loop.bind(this);
     this.raf = requestAnimationFrame(this.loop);
+  }
+
+  begin() {
+    if (this.state !== "intro") return;
+    this.state = "count";
+    audio.startMusic(this.L.song);
   }
 
   makeMountains() {
