@@ -791,6 +791,33 @@ export function antennaTower(rng) {
   return g;
 }
 
+export function grandHotel() {
+  const g = new THREE.Group();
+  const fac = new THREE.MeshLambertMaterial({ map: TX.facadeTex("#f8fafc", "hotel") });
+  const rails = [];
+  let w = 84, d = 34, y = 0;
+  for (let i = 0; i < 11; i++) {
+    const h = i === 0 ? 5 : 3.2;
+    const m = new THREE.Mesh(uvBox(w, h, d, 3.2), fac);
+    m.position.y = y + h / 2;
+    m.castShadow = m.receiveShadow = true;
+    g.add(m);
+    rails.push(new THREE.BoxGeometry(w + 0.6, 0.35, 1.6).translate(0, y + h, d / 2 + 0.6));
+    rails.push(new THREE.BoxGeometry(w + 0.6, 0.9, 0.25).translate(0, y + h + 0.5, d / 2 + 1.3));
+    y += h;
+    w -= i < 6 ? 3 : 6;
+    d -= 1.6;
+  }
+  const r = new THREE.Mesh(mergeGeometries(rails), mat(0xffffff));
+  r.castShadow = true;
+  g.add(r);
+  bx(g, w + 4, 0.6, d + 2, 0xe2e8f0, 0, y + 0.3, 0);
+  for (const x of [-12, 12]) bx(g, 0.5, 3, 0.5, 0x94a3b8, x, y + 1.8, d / 2 - 1);
+  bx(g, 34, 5.5, 0.6, tmat(TX.textTex("GRAND HOTEL", "#f8fafc", "#1e3a8a", "#1e3a8a")), 0, y + 5.5, d / 2 - 1);
+  bx(g, 0.4, 7, 0.4, 0x94a3b8, -12, y + 3.5, 0);
+  return g;
+}
+
 // ---------- BUILDINGS ----------
 export function uvBox(w, h, d, unit) {
   const g = new THREE.BoxGeometry(w, h, d);

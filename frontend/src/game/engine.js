@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { buildWorld } from "./world";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { makePlayer, makeCar, CAR_COLORS, animatePerson, uvBox, makePalazzina, towerCrane, antennaTower, bake } from "./models";
+import { makePlayer, makeCar, CAR_COLORS, animatePerson, uvBox, makePalazzina, towerCrane, antennaTower, bake, grandHotel } from "./models";
 import { facadeTex } from "./textures";
 import { DIFF } from "./levels";
 import { audio } from "./audio";
@@ -89,6 +89,20 @@ export class Game {
   makeMountains() {
     if (this.L.id === "vestina") return this.makeVestinaSkyline();
     if (this.L.id === "corso") return this.makeCorsoSkyline();
+    if (this.L.id === "lungomare") {
+      const g = new THREE.Group();
+      const h = grandHotel();
+      h.position.set(26, 0, 50);
+      h.scale.setScalar(1.15);
+      h.traverse((o) => {
+        if (!o.material) return;
+        o.material = o.material.clone();
+        o.material.fog = false;
+        o.castShadow = false;
+      });
+      g.add(h);
+      return g;
+    }
     const g = new THREE.Group();
     const walls = [0xf5e6c8, 0xf8fafc, 0xe9d5b5, 0xfde4cf, 0xdbeafe];
     const glass = new THREE.MeshLambertMaterial({ map: facadeTex("#f1e4c8", "hotel"), fog: false });
