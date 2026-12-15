@@ -153,4 +153,7 @@ body { background: var(--ink); overscroll-behavior: none; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 @keyframes wheelSpin { from { transform: rotate(-900deg); } to { transform: rotate(0deg); } }
-@media (prefers-reduced-motion: reduce) { .logo-drop, .logo-wheel { animation: none; } }
+.logo-wheels-spin .logo-wheel { animation: wheelLoop 0.45s linear infinite; }
+.logo-wheels-spin .logo-wheel:nth-child(2) { animation-duration: 0.5s; }
+@keyframes wheelLoop { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .logo-drop, .logo-wheel, .logo-wheels-spin .logo-wheel { animation: none; } }

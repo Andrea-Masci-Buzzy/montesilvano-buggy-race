@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Trophy, Play } from "lucide-react";
 import { TITLE_ART } from "@/game/levels";
 import { DiffToggle, SoundToggle } from "./Controls";
@@ -8,6 +8,7 @@ import { audio } from "@/game/audio";
 let introPlayed = false;
 
 export const TitleScreen = ({ onPlay, onScores, diff, setDiff, muted, toggleMute }) => {
+  const [spin, setSpin] = useState(false);
   useEffect(() => {
     if (!introPlayed) { introPlayed = true; audio.play("intro"); }
   }, []);
@@ -30,13 +31,13 @@ export const TitleScreen = ({ onPlay, onScores, diff, setDiff, muted, toggleMute
           <span className="logo-drop block" style={{ animationDelay: "0.1s" }}>
             <span className="title-logo block text-2xl sm:text-4xl lg:text-5xl">MONTESILVANO</span>
           </span>
-          <span className="logo-drop block origin-bottom" style={{ animationDelay: "0.3s" }}><BuggyLogo /></span>
+          <span className="logo-drop block origin-bottom" style={{ animationDelay: "0.3s" }}><BuggyLogo spin={spin} /></span>
           <span className="logo-drop block origin-bottom" style={{ animationDelay: "0.5s" }}>
             <span className="title-logo-race block text-5xl sm:text-7xl lg:text-8xl pr-4">RACE</span>
           </span>
         </h1>
         <div className="rise flex flex-col gap-4 mt-10 w-full max-w-sm" style={{ animationDelay: "240ms" }}>
-          <button data-testid="play-btn" onClick={onPlay} className="btn-arcade bg-yellow-400 text-black text-sm sm:text-base px-6 py-5 flex items-center justify-between">
+          <button data-testid="play-btn" onClick={onPlay} onPointerEnter={() => setSpin(true)} onPointerLeave={() => setSpin(false)} onPointerDown={() => setSpin(true)} onFocus={() => setSpin(true)} onBlur={() => setSpin(false)} className="btn-arcade bg-yellow-400 text-black text-sm sm:text-base px-6 py-5 flex items-center justify-between">
             <span>GIOCA</span>
             <span className="font-plex text-xs flex items-center gap-2">Play <Play size={16} fill="black" /></span>
           </button>

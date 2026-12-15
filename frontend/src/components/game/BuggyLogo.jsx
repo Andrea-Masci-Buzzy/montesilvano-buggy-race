@@ -25,7 +25,7 @@ const Defs = () => (
   </svg>
 );
 
-export const BuggyLogo = () => (
+export const BuggyLogo = ({ spin }) => (
   <span className="logo-buggy relative inline-flex items-center mt-5 text-6xl sm:text-8xl lg:text-9xl" data-testid="logo-buggy">
     <Defs />
     <svg viewBox="0 0 60 40" className="logo-canopy" aria-hidden="true">
@@ -34,7 +34,7 @@ export const BuggyLogo = () => (
       <path d="M22 34 Q24 20 42 16" fill="none" stroke="#78350f" strokeWidth="2" />
     </svg>
     <span className="title-logo-gold">BU</span>
-    <span className="relative inline-flex items-center logo-wheels">
+    <span className={`relative inline-flex items-center logo-wheels ${spin ? "logo-wheels-spin" : ""}`} data-testid="logo-wheels">
       <Wheel delay="0.55s" />
       <Wheel delay="0.65s" />
     </span>
