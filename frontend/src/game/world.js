@@ -300,7 +300,7 @@ const POP = {
     }
     // shoppers with bags crossing the road at the market crossings
     W.obstacles = W.obstacles.filter((o) => {
-      if (!crossings.some((cz) => Math.abs(cz - o.z) < o.hd + 1.2) || o.type === "park") return true;
+      if (!crossings.some((cz) => Math.abs(cz - o.z) < Math.max(o.hd + 1.2, 4.5)) || o.type === "park") return true;
       o.mesh.parent && o.mesh.parent.remove(o.mesh);
       return false;
     });
@@ -308,7 +308,6 @@ const POP = {
       for (let k = 0; k < 7; k++) {
         const st = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 3.2), MD.mat(0xf8fafc));
         st.rotation.x = -Math.PI / 2;
-        st.rotation.z = Math.PI / 2;
         put(st, -6 + k * 2, 0.02, cz);
       }
       for (let n = 0; n < 2; n++) {

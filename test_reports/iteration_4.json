@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of the Level 1 'Vestina & Mercato' dense market and crossings rework, plus regression checks on Levels 2 and 3. Every functional requirement passes. One visual bug: the zebra crossings show as a solid white bar. Obstacle counts on facile: 404 fixed (difficile: 403), 60 shoppers (difficile: 81; 12 crossing shoppers plus sidewalk walkers), 21 sidewalk stalls, 78 vendors, 13 crates, 12 bins. No big static obstacle is inside the corridor (|x - xc(z)| < 2.25 + hw): 0 violations, 0 under a stricter 2.0 margin, and 0 small crates/bins on the road. The island zone [-495,-712] is clear on the road, apart from one sidewalk-attached vendor at x=7.48 (z=-684.5), which does not block x=5.4. In the crossing bands, no road stall or parasol lies within 4.5 of a crossing. The only exception is the sidewalk stall at (10.2, -906.2), 4.2 from crossing -902; its edge is about 2.75 away, so it does not touch the shoppers. Crossing shoppers: all 12 move between -10.5 and 10.5 and turn back at both ends (40 s simulated), never overlap a fixed or stall obstacle, and their base matches heightAt(x) (0 on the road, 0.3 on the sidewalk). Bot runs with keyboard steering to xc(z-6) (5.4 in the island zone): from z=-200 to -1000 it lost 0 hearts on facile and difficile, with both the plain bot and the bot that brakes at crossings. Full runs from the start with the real timer finished with 3 hearts: facile 27.5 s left (plain) / 26.4 s (waiting), difficile 11.2 s / 10.2 s. Hitting a fixed stall costs a heart (3 to 2), cuts speed to 15% and pushes the player back to o.z+hd+1.2. With the shield (pickup ciuccio) the player passed through the fixed stalls with 3 hearts kept. Screenshots of the dense market (z=-330/-372/-450/-790/-862) and of the crossings (-290, -766) look good: striped stalls, parasols, vendors and shoppers with bags. Regression: Level 2 'corso' (traffic, ARRIVO!) and Level 3 'lungomare' (ARRIVO!) both pass; the Level 3 modal took about 25 s to appear because headless rendering is slow. Music: menu on level select, race in game, menu again after exit. No console errors or page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Level 1 zebra crossings (world.js vestina, lines ~308-313)", "issue": "Each stripe is PlaneGeometry(1.0, 3.2) with rotation.x=-PI/2 and rotation.z=PI/2. The extra rotation.z turns each stripe into 3.2 m along x by 1.0 m along z. The 7 stripes are 2 m apart, so they overlap and form one continuous white bar about 15 m x 1 m. Screenshots at -290 and -766 show a single white line across the road, not a zebra crossing. Fix: remove 'st.rotation.z = Math.PI / 2' so each stripe is 1.0 wide in x and 3.2 long in z.", "selector": "canvas (three.js scene)", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Level 1 sidewalks", "issues": ["6 of the 48 sidewalk 'walk' shoppers pass through sidewalk stalls while walking (953 overlapping frames in 20 s simulated). This is visual clipping only and also happened with the earlier 'elder' walkers. Optional: skip walkers whose z path crosses a stall at the same x, or give them x-lanes away from the stalls."]},
+      {"screen": "Level 1 crossing -902", "issues": ["The sidewalk stall at (10.2, -906.2) has its center 4.2 from the crossing. The crossing filter uses hd+1.2=2.65, not the 4.5 band, so this stall is kept. Cosmetic only."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/l1_bot.js", "/app/tests/l1_ai_collide.js"],
+  "action_items": [
+    "Fix the zebra stripe orientation in world.js vestina crossings: drop st.rotation.z = Math.PI/2 so the stripes are separate and no longer one solid bar",
+    "Optional: keep sidewalk 'walk' shoppers from clipping through sidewalk stalls"
+  ],
+  "critical_code_review_comments": [
+    "world.js crossings: the stripe rotation bug described above",
+    "engine.js collide: during invuln (1.8 s after a hit) the player can pass through fixed stalls, because invuln returns before the push-back. This is the same as before for 'stall', so it is not a regression, but it lets a player drive through the stall that hit them",
+    "The crossing filter (|cz - o.z| < o.hd + 1.2) is narrower than the 4.5 band used to skip rows; this only affects sidewalk stalls",
+    "models.js is now 837 lines (>700 guideline); consider splitting it into people, props and buildings modules"
+  ],
+  "updated_files": ["/app/tests/l1_bot.js", "/app/tests/l1_ai_collide.js"],
+  "success_rate": {"backend": "N/A", "frontend": "95% (all functional checks pass; 1 visual bug in the crossing stripes)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use window.__mbp. /app/tests/l1_bot.js is a page.evaluate function(mode) where mode is 'plain' or 'wait'. It runs from z=-200 to -1000 with g.time=999 and hooks g.collide to record hits. /app/tests/l1_ai_collide.js checks shopper AI (calls g.moveAI directly), fixed-stall collision and the shield. For crossing screenshots put p.z at cz+12 (the camera is behind the player at +z), run g.update a few frames, then g.updateCamera(1,true) and g.renderer.render. The Level 3 end modal can take about 25 s in headless; use a 60-90 s timeout. Music: compare window.__mbpAudio.tracks[k] with .current.",
+  "rca of the issue": "Zebra bar: three.js Euler order is XYZ, so the matrix is Rx(-90)·Rz(90). Rz(90) is applied first in local space and swaps the plane's width and height, so the 3.2 m side ends up along world x. With 2 m spacing the stripes overlap into one solid band."
+}
