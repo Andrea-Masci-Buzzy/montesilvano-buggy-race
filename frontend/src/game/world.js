@@ -284,7 +284,7 @@ const POP = {
     const xc = (z) => 3.0 * Math.sin((z + 240) / 45);
     const COLS = [-6.1, -4.1, -2.1, -0.1, 1.9, 3.9, 6.0];
     const crossings = [];
-    for (let z = -290; z > -960; z -= 68) if (z > -480 || z < -730) crossings.push(z);
+    for (let z = -275; z > -965; z -= 40) if (z > -482 || z < -728) crossings.push(z);
     for (let z = -245; z > -985; z -= 4.4) {
       if (z < -495 && z > -712) continue;
       if (crossings.some((cz) => Math.abs(cz - z) < 4.5)) continue;
@@ -310,9 +310,15 @@ const POP = {
         st.rotation.x = -Math.PI / 2;
         put(st, -6 + k * 2, 0.02, cz);
       }
-      for (let n = 0; n < 2; n++) {
-        const dir = n ? 1 : -1;
-        add("shopper", R(-9, 9), cz + (n ? 0.8 : -0.8), { ai: "cross", vx: dir * R(1.1, 1.7), x0: -10.5, x1: 10.5, rot: dir > 0 ? -Math.PI / 2 : Math.PI / 2 });
+      const groups = 2 + (rng() < 0.5 * ctx.diff.dens ? 1 : 0);
+      for (let n = 0; n < groups; n++) {
+        const dir = n % 2 ? 1 : -1;
+        const vx = dir * R(1.2, 2.2);
+        const gx = R(-9, 9);
+        const size = 1 + Math.floor(rng() * 3);
+        for (let m = 0; m < size; m++) {
+          add("shopper", Math.max(-10.4, Math.min(10.4, gx - dir * m * 0.9)), cz - 1.2 + n * 1.2 + R(-0.2, 0.2), { ai: "cross", vx, x0: -10.5, x1: 10.5, rot: dir > 0 ? -Math.PI / 2 : Math.PI / 2 });
+        }
       }
     }
     for (let z = -260; z > -980; z -= 32) {
