@@ -282,16 +282,38 @@ const POP = {
     for (let z = -230; z > -980; z -= R(14, 22) / ctx.diff.dens) stallAt(pick([-1, 1]) * R(8.4, 11), z);
     // dense road market with a winding corridor left free
     const xc = (z) => 3.0 * Math.sin((z + 240) / 45);
-    const COLS = [-6.0, -3.6, -1.2, 1.2, 3.6, 6.0];
-    for (let z = -245; z > -985; z -= 6.5) {
+    const COLS = [-6.1, -4.1, -2.1, -0.1, 1.9, 3.9, 6.0];
+    const crossings = [];
+    for (let z = -290; z > -960; z -= 68) if (z > -480 || z < -730) crossings.push(z);
+    for (let z = -245; z > -985; z -= 4.4) {
       if (z < -495 && z > -712) continue;
+      if (crossings.some((cz) => Math.abs(cz - z) < 4.5)) continue;
       const c = xc(z);
       for (const cx of COLS) {
-        const x = cx + R(-0.25, 0.25);
-        if (Math.abs(x - c) < 3.4 || rng() < 0.12 || !free(x, z, 0.5)) continue;
-        add("stall", x, z, { rot: x < c ? 0 : Math.PI });
-        const vx = x + (x < c ? 1.15 : -1.15);
-        if (rng() < 0.3 && Math.abs(vx - c) > 2.9) add("vendor", vx, z + R(-0.6, 0.6), { rot: x < c ? -Math.PI / 2 : Math.PI / 2 });
+        const x = cx + R(-0.2, 0.2);
+        if (Math.abs(x - c) < 3.0 || rng() < 0.05 || !free(x, z, 0.3)) continue;
+        if (rng() < 0.22) fixed(MD.parasol(rng), x, z, 0.65, 0.65, 2.4, rng() * 6);
+        else fixed(MD.makeStall(rng), x, z, 0.75, 1.45, 2.6, x < c ? 0 : Math.PI);
+        const vx = x + (x < c ? 1.0 : -1.0);
+        if (rng() < 0.18 && Math.abs(vx - c) > 2.7 && free(vx, z, 0.2)) add("vendor", vx, z + R(-0.5, 0.5), { rot: x < c ? -Math.PI / 2 : Math.PI / 2 });
+      }
+    }
+    // shoppers with bags crossing the road at the market crossings
+    W.obstacles = W.obstacles.filter((o) => {
+      if (!crossings.some((cz) => Math.abs(cz - o.z) < o.hd + 1.2) || o.type === "park") return true;
+      o.mesh.parent && o.mesh.parent.remove(o.mesh);
+      return false;
+    });
+    for (const cz of crossings) {
+      for (let k = 0; k < 7; k++) {
+        const st = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 3.2), MD.mat(0xf8fafc));
+        st.rotation.x = -Math.PI / 2;
+        st.rotation.z = Math.PI / 2;
+        put(st, -6 + k * 2, 0.02, cz);
+      }
+      for (let n = 0; n < 2; n++) {
+        const dir = n ? 1 : -1;
+        add("shopper", R(-9, 9), cz + (n ? 0.8 : -0.8), { ai: "cross", vx: dir * R(1.1, 1.7), x0: -10.5, x1: 10.5, rot: dir > 0 ? -Math.PI / 2 : Math.PI / 2 });
       }
     }
     for (let z = -260; z > -980; z -= 32) {
@@ -314,8 +336,8 @@ const POP = {
       put(MD.makeSign("ARROSTICINI", "#dc2626", "#fef9c3", 2.4, 0.6), gx + (gx < 0 ? -1.6 : 1.6), W.heightAt(gx), gz - 1.5, Math.PI / 2);
     }
     put(MD.makeBanner("MERCATO", -12.3, 12.3, "#f97316"), 0, 0, -222);
-    walkers(ctx, "elder", -11, -7.6, -30, -len + 20, 16, 28);
-    walkers(ctx, "elder", 7.6, 11, -30, -len + 20, 16, 28);
+    walkers(ctx, "shopper", -11, -7.6, -30, -len + 20, 16, 28);
+    walkers(ctx, "shopper", 7.6, 11, -30, -len + 20, 16, 28);
     scatter(ctx, ["crate", "crate", "bin"], -11, -7.6, -40, -len + 20, 30, 50);
     scatter(ctx, ["crate", "crate", "bin"], 7.6, 11, -40, -len + 20, 30, 50);
     parkFinish(ctx, -12.5, 12.5, "PARCO VERDE");

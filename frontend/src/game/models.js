@@ -165,6 +165,35 @@ function elder(rng) {
   bx(g, 0.08, 0.12, 0.08, 0x22c55e, 0.45, 1.0, 0.04);
   return g;
 }
+function shopper(rng) {
+  const g = makePerson({ skin: rnd(rng, [...SKINS, 0x5c3a21]), shirt: rnd(rng, SHIRTS), pants: rnd(rng, [0x1f2937, 0x44403c, 0x1e40af]), hair: rnd(rng, [0xe5e7eb, 0x3f2a1d, 0x111827]), style: rnd(rng, ["bun", "short", "long"]), dress: rng() < 0.4 ? rnd(rng, [0x7f1d1d, 0x334155, 0x0f766e]) : null });
+  for (const s of [-1, 1]) {
+    const arm = g.userData.arms[s < 0 ? 0 : 1];
+    const bag = rnd(rng, [0xfef3c7, 0xf472b6, 0x60a5fa, 0xfacc15, 0x4ade80]);
+    bx(arm, 0.32, 0.36, 0.26, bag, s * 0.08, -0.85, 0);
+    bx(arm, 0.12, 0.12, 0.12, rnd(rng, [0xef4444, 0xf97316, 0x84cc16]), s * 0.02, -0.62, 0.04);
+    bx(arm, 0.1, 0.16, 0.1, 0x16a34a, s * 0.12, -0.6, -0.05);
+  }
+  return g;
+}
+export function parasol(rng) {
+  const g = new THREE.Group();
+  cy(g, 0.05, 0.05, 2.6, 5, 0x9ca3af, 0, 1.3, 0);
+  const c = rnd(rng, [["#dc2626", "#ffffff"], ["#16a34a", "#fef08a"], ["#2563eb", "#ffffff"], ["#f97316", "#fef3c7"]]);
+  const top = new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.55, 8), tmat(TX.stripeTex(c[0], c[1], 8)));
+  top.position.y = 2.65;
+  top.castShadow = true;
+  g.add(top);
+  for (let i = 0; i < 3; i++) {
+    bx(g, 0.6, 0.4, 0.6, 0xb45309, -0.35 + (i % 2) * 0.7, 0.2 + (i === 2 ? 0.4 : 0), i === 2 ? 0 : 0.1);
+    bx(g, 0.5, 0.12, 0.5, rnd(rng, [0xef4444, 0xf97316, 0x84cc16, 0xfacc15, 0x7c3aed]), -0.35 + (i % 2) * 0.7, 0.45 + (i === 2 ? 0.4 : 0), i === 2 ? 0 : 0.1);
+  }
+  return g;
+}
+export function makeStall(rng) {
+  return stall(rng);
+}
+
 function tourist(rng) {
   const g = makePerson({ skin: rnd(rng, [0xffdbac, 0xf4a582, 0xf1c27d]), shirt: rnd(rng, [0xf97316, 0x06b6d4, 0xfacc15, 0xec4899]), pants: 0xfef3c7, hair: rnd(rng, [0xfde68a, 0x92400e, 0x111827]), style: rnd(rng, ["cap", "short", "long"]), cap: 0xffffff });
   const um = new THREE.Group();
@@ -651,6 +680,7 @@ export function rainbowGate(width) {
 }
 
 Object.assign(OBS, {
+  shopper: { make: shopper, hw: 0.5, hd: 0.3, h: 2.0, kind: "big" },
   vendor: { make: vendor, hw: 0.4, hd: 0.3, h: 2.0, kind: "big" },
   grill: { make: grill, hw: 0.9, hd: 0.3, h: 1.25, kind: "big" },
   parkedcar: { make: parkedCar, hw: 1.5, hd: 2.1, h: 1.5, kind: "big" },
