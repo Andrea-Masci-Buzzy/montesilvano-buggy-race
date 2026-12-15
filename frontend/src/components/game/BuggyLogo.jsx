@@ -2,12 +2,13 @@ const Wheel = ({ delay }) => (
   <svg viewBox="0 0 100 100" className="logo-wheel" style={{ animationDelay: delay }} aria-hidden="true">
     <circle cx="50" cy="50" r="46" fill="#1f2937" stroke="#000" strokeWidth="6" />
     <circle cx="50" cy="50" r="40" fill="none" stroke="#374151" strokeWidth="4" strokeDasharray="6 5" />
-    <circle cx="50" cy="50" r="32" fill="#0f172a" stroke="url(#gold)" strokeWidth="7" />
+    <circle cx="50" cy="50" r="38" fill="#0f172a" />
     {[0, 30, 60, 90, 120, 150].map((a) => (
-      <line key={a} x1="50" y1="20" x2="50" y2="80" stroke="#e5e7eb" strokeWidth="2.5" transform={`rotate(${a} 50 50)`} />
+      <line key={a} x1="50" y1="24" x2="50" y2="76" stroke="#cbd5e1" strokeWidth="2.5" transform={`rotate(${a} 50 50)`} />
     ))}
-    <circle cx="50" cy="50" r="11" fill="url(#gold)" stroke="#000" strokeWidth="3" />
-    <circle cx="50" cy="50" r="4" fill="#78350f" />
+    <circle cx="50" cy="50" r="5" fill="#94a3b8" stroke="#000" strokeWidth="2" />
+    <path d="M73.3 26.7 A33 33 0 1 0 83 50 L54 50" fill="none" stroke="#000" strokeWidth="17" strokeLinejoin="miter" />
+    <path d="M73.3 26.7 A33 33 0 1 0 83 50 L54 50" fill="none" stroke="url(#gold)" strokeWidth="11" strokeLinejoin="miter" />
   </svg>
 );
 
@@ -34,7 +35,6 @@ export const BuggyLogo = () => (
     </svg>
     <span className="title-logo-gold">BU</span>
     <span className="relative inline-flex items-center logo-wheels">
-      <span className="logo-axle" aria-hidden="true" />
       <Wheel delay="0.55s" />
       <Wheel delay="0.65s" />
     </span>

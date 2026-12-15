@@ -42,3 +42,4 @@
 - Redline_Torque suona anche durante GIF partenza/arrivo; continua senza riavvio nella gara; fade out dopo GIF arrivo (stopMusic(true)).
 - Title screen: rimosso 1998 e descrizione, logo oro/rosso su 3 righe (MONTESILVANO/BUGGY/RACE), credito "created by Andrea e Serena Masci" in basso a sinistra.
 - Logo BUGGY con ruote SVG (BuggyLogo.jsx), intro rimbalzante (logo-drop) + suono "intro" una volta per sessione (parte al primo tocco se autoplay bloccato).
+- Logo: le due G di BUGGY sono G dorate dentro ruote scure con raggi (asse rimosso).
