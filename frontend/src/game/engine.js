@@ -263,7 +263,7 @@ export class Game {
       if (this.time < 10 && sec !== this.lastTick) { this.lastTick = sec; audio.play("tick"); }
       if (this.time <= 0) { this.time = 0; this.end(false, "time"); }
       if (-p.z >= this.W.len) this.end(true, "finish");
-    } else {
+    } else if (this.state === "over" || this.state === "finish") {
       p.speed = Math.max(0, p.speed - 14 * dt);
       p.z -= p.speed * dt;
       this.endT -= dt;

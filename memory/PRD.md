@@ -29,3 +29,9 @@
 - L1 no traffic, Poste Italiane start, Parco Verde finish, road stalls, vendors, arrosticini grills with smoke
 - L2 Asilo Nido finish, parked/crashed cars on sidewalk; L3 retro BAR start, Porto Allegro mall finish, bikes/monopattini/scooters, barking dogs
 - Background music: user MP3s (menu: asphalt_teeth, race: Redline_Torque) via HTML5 Audio with fade, pause/resume, autoplay unlock
+
+## 2026-12-15 — Start/finish GIF cutscenes
+- Livello 3 skyline: Grand Hotel a gradoni (models.js grandHotel, engine makeMountains lungomare).
+- Cutscene GIF partenza/arrivo per livello: game/cutscenes.js (mappa CUTSCENES, L3 = null fino all'upload di 03_partenza/03_arrivo), components/game/Cutscene.jsx, engine `hold` + state "intro" + begin().
+- Arrivo GIF solo su vittoria. Tap per saltare. Tested iteration_5.
+- Backlog: aggiungere 03_partenza/03_arrivo in CUTSCENES.lungomare; hint "tocca per saltare" più leggibile.

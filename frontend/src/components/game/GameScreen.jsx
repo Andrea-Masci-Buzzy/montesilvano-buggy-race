@@ -18,9 +18,9 @@ export const GameScreen = ({ level, diff, muted, toggleMute, onRetry, onNext, on
   const [count, setCount] = useState(null);
   const [paused, setPaused] = useState(false);
   const [result, setResult] = useState(null);
-  const [intro, setIntro] = useState(true);
-  const [outro, setOutro] = useState(false);
   const scenes = CUTSCENES[level.id] || {};
+  const [intro, setIntro] = useState(!!scenes.start);
+  const [outro, setOutro] = useState(false);
 
   useEffect(() => {
     const g = new Game({
@@ -28,7 +28,7 @@ export const GameScreen = ({ level, diff, muted, toggleMute, onRetry, onNext, on
       overlay: overlay.current,
       level,
       difficulty: diff,
-      hold: true,
+      hold: !!scenes.start,
       cb: {
         onHud: setHud,
         onCount: (n) => {

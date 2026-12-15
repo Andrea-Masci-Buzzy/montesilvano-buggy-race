@@ -1,0 +1,34 @@
+{
+  "summary": "Frontend-only test of the level start/finish GIF cutscenes (Playwright, desktop 1920x1080). I found and fixed 2 CRITICAL bugs that blocked the whole feature: (1) during state 'intro' the engine ran its end-state branch and called onEnd(undefined), which threw a TypeError and set endSent=true, so the game crashed and the EndModal could never appear; (2) Level 3 (no GIFs) stayed in 'intro' forever because begin() was never called. After the fixes, all of these work: L1 and L2 start GIFs mount, the timer stays frozen (time=90, state 'intro'), then the countdown and race run. Finishing plays the arrival GIF (park for L1, school/asilo for L2) and then shows the win EndModal 'ARRIVO!'. Tapping the finish cutscene skips it. L3 goes straight to the countdown and, on finish, straight to the EndModal. Time-up (TEMPO SCADUTO) and lives (GAME OVER) show NO arrival GIF on L1 and L2. Retry and Next level replay the start GIF. Pause freezes the timer. Gameplay music (HTMLAudioElement) is active in play. One remaining timing bug: the start GIF can be cut short, see action_items.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "engine.js update()", "issue": "FIXED BY T1: the else-branch ran for state 'intro' (endT=0) and fired onEnd(undefined). This caused the runtime error 'Cannot read properties of undefined (reading win)' and set endSent=true, so the EndModal never showed.", "selector": "window.__mbp", "priority": "CRITICAL"},
+      {"component": "GameScreen.jsx intro (L3 / null start GIF)", "issue": "FIXED BY T1: the child Cutscene effect runs before the parent effect that creates the Game. With url=null, onDone fired while game.current was null, so begin() was lost and L3 stayed in 'intro' forever. Fix: hold=!!scenes.start and useState(!!scenes.start).", "selector": "[data-testid=level-card-lungomare]", "priority": "CRITICAL"},
+      {"component": "Cutscene.jsx LOAD_TIMEOUT", "issue": "NOT FIXED: the 8s load-timeout (t1) is not cleared once the GIF has loaded. Game construction happens while the cutscene is mounting and blocks the main thread (about 7s in headless software-WebGL). So img onLoad fires late and t1 ends the GIF after about 1-2s instead of 3s. In headless the start GIF was effectively invisible; slow mobile devices may be affected too.", "selector": "[data-testid=cutscene-start-gif]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Cutscene overlay", "issues": ["The 'TOCCA PER SALTARE · TAP TO SKIP' hint (text-white/70, 10px) sits over the GIF's own bottom-right health bar: low contrast and overlapping. Add a dark pill background or move it."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Cutscene.jsx: clear the LOAD_TIMEOUT once the src is set or onLoad fires (e.g. keep t1 in a ref and clearTimeout in onLoad), so the start GIF always gets its full 3s.",
+    "Consider starting the 3D Game build (or its heavy first render) only after the start GIF has painted, or stop rendering the 3D scene while the opaque cutscene covers it. This avoids main-thread stalls that freeze or shorten the GIF on slow devices.",
+    "Minor: StrictMode double-mount in Cutscene leaks one objectURL (the first effect's .then sets obj after its cleanup already ran). Revoke it in the .then when the effect is stale.",
+    "Review and keep the two T1 fixes in engine.js and GameScreen.jsx."
+  ],
+  "critical_code_review_comments": [
+    "engine.js update(): the bare else covered every state other than count/play, including the new 'intro'. It is now an explicit `else if (state==='over'||state==='finish')`.",
+    "GameScreen.jsx: if the Game is ever created after the cutscene finishes, begin() is lost. The current fix covers null URLs; a sturdier option is a ref flag that the Game effect checks (if intro is already done, call g.begin()).",
+    "The lives game over uses reason 'crash', not 'lives'. The review request mentioned end(false,'lives'); behaviour is the same."
+  ],
+  "updated_files": ["/app/frontend/src/game/engine.js", "/app/frontend/src/components/game/GameScreen.jsx"],
+  "success_rate": {"backend": "N/A", "frontend": "92% (start-GIF skip click could not be verified in headless because the GIF is dismissed by the timeout before it can be clicked; finish skip verified)"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Headless Chromium runs the 3D game at about 1.5fps and stalls about 7s on Game construction. To test quickly, use window.__mbp.countT=0.01 to skip the countdown and window.__mbp.endT=0 after forcing finish or over. Track cutscene visibility with a MutationObserver injected via page.evaluate (add_init_script did not work). GIF CDN fetches take about 0.2s.",
+  "rca of the issue": "Bug1: Game({hold:true}) sets state='intro'. update() only special-cased count/play and the else (end-state coast) ran for intro, where endT starts at 0, so onEnd(this.result=undefined) fired on the first frame. Bug2: React runs child effects before parent effects; the Cutscene with url=null called onDone synchronously in its effect before GameScreen's effect created the Game, so game.current was null and begin() never ran."
+}

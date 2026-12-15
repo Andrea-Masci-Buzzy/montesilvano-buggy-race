@@ -6,6 +6,7 @@ const LOAD_TIMEOUT = 8000;
 export const Cutscene = ({ url, kind, onDone }) => {
   const [src, setSrc] = useState(null);
   const done = useRef(false);
+  const timer = useRef(null);
   const finish = useRef(() => {});
   finish.current = () => {
     if (done.current) return;
@@ -16,17 +17,29 @@ export const Cutscene = ({ url, kind, onDone }) => {
   useEffect(() => {
     let obj = null;
     if (!url) { finish.current(); return; }
-    const t1 = setTimeout(() => finish.current(), LOAD_TIMEOUT);
+    timer.current = setTimeout(() => finish.current(), LOAD_TIMEOUT);
     loadCutscene(url).then((u) => {
       if (done.current) { u && URL.revokeObjectURL(u); return; }
       if (!u) return finish.current();
       obj = u;
       setSrc(u);
     });
-    return () => { clearTimeout(t1); obj && URL.revokeObjectURL(obj); };
+    return () => { clearTimeout(timer.current); obj && URL.revokeObjectURL(obj); };
   }, [url]);
 
-  const onLoad = () => setTimeout(() => finish.current(), CUTSCENE_MS);
+  // count only smooth frame time, so main-thread stalls don't cut the GIF short
+  const onLoad = () => {
+    clearTimeout(timer.current);
+    let acc = 0, last = performance.now();
+    const tick = (now) => {
+      if (done.current) return;
+      acc += Math.min(now - last, 100);
+      last = now;
+      if (acc >= CUTSCENE_MS) finish.current();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
 
   return (
     <div
