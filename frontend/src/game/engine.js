@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { buildWorld } from "./world";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { makePlayer, makeCar, CAR_COLORS, animatePerson, uvBox, makePalazzina } from "./models";
+import { makePlayer, makeCar, CAR_COLORS, animatePerson, uvBox, makePalazzina, towerCrane, antennaTower, bake } from "./models";
 import { facadeTex } from "./textures";
 import { DIFF } from "./levels";
 import { audio } from "./audio";
@@ -88,6 +88,7 @@ export class Game {
 
   makeMountains() {
     if (this.L.id === "vestina") return this.makeVestinaSkyline();
+    if (this.L.id === "corso") return this.makeCorsoSkyline();
     const g = new THREE.Group();
     const walls = [0xf5e6c8, 0xf8fafc, 0xe9d5b5, 0xfde4cf, 0xdbeafe];
     const glass = new THREE.MeshLambertMaterial({ map: facadeTex("#f1e4c8", "hotel"), fog: false });
@@ -117,6 +118,26 @@ export class Game {
       t.add(spire);
       t.position.set(x, 0, z);
       g.add(t);
+    }
+    return g;
+  }
+
+  makeCorsoSkyline() {
+    const g = new THREE.Group();
+    const r = Math.random;
+    const items = [];
+    for (let i = 0; i < 5; i++) { const c = towerCrane(r); c.position.set(-72 + i * 34 + r() * 8, 0, 40 - r() * 20); c.rotation.y = (r() - 0.5) * 1.4; c.scale.setScalar(1.5); items.push(c); }
+    for (let i = 0; i < 6; i++) { const a = antennaTower(r); a.position.set(-95 + i * 38 + r() * 10, 0, 30 - r() * 20); a.scale.setScalar(1.9); items.push(a); }
+    const fog = new Map();
+    for (const it of items) {
+      bake(it);
+      it.traverse((o) => {
+        if (!o.material) return;
+        if (!fog.has(o.material)) { const m = o.material.clone(); m.fog = false; fog.set(o.material, m); }
+        o.material = fog.get(o.material);
+        o.castShadow = false;
+      });
+      g.add(it);
     }
     return g;
   }

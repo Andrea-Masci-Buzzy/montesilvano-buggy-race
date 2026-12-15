@@ -735,6 +735,62 @@ export function decoWall(len) {
   return g;
 }
 
+function lattice(g, w, h, y0, color, brace = 3) {
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.5, h, 0.5, color, sx * w / 2, y0 + h / 2, sz * w / 2);
+  const diag = Math.hypot(w, brace), ang = Math.atan2(brace, w);
+  for (let y = y0; y < y0 + h - 0.5; y += brace) {
+    for (const sz of [-1, 1]) bx(g, diag, 0.32, 0.32, color, 0, y + brace / 2, sz * w / 2).rotation.z = ((y / brace) % 2 ? 1 : -1) * ang;
+    for (const sx of [-1, 1]) bx(g, 0.32, 0.32, diag, color, sx * w / 2, y + brace / 2, 0).rotation.x = ((y / brace) % 2 ? 1 : -1) * ang;
+  }
+}
+export function towerCrane(rng) {
+  const g = new THREE.Group();
+  const H = 38 + rng() * 22, jib = 26 + rng() * 14, yel = 0xfacc15;
+  lattice(g, 2, H, 0, yel);
+  bx(g, 3, 2.4, 3, 0xdc2626, 0, H + 1.2, 0);
+  bx(g, 2.6, 1.2, 0.1, 0x7dd3fc, 0, H + 1.5, 1.52);
+  const top = H + 2.4;
+  for (const [len, dir] of [[jib, 1], [jib * 0.35, -1]]) {
+    for (const sz of [-0.7, 0.7]) bx(g, len, 0.3, 0.3, yel, dir * len / 2, top + 0.3, sz);
+    bx(g, len, 0.3, 0.3, yel, dir * len / 2, top + 1.6, 0);
+    for (let x = 0; x < len; x += 2.5) bx(g, 0.18, 1.5, 0.18, yel, dir * x, top + 0.95, 0).rotation.z = 0.6;
+  }
+  bx(g, 3.2, 2.2, 1.8, 0x6b7280, -jib * 0.3, top - 0.8, 0);
+  bx(g, 1.2, 6, 1.2, yel, 0, top + 3, 0);
+  for (const [x, l] of [[jib * 0.45, jib * 0.9], [-jib * 0.17, jib * 0.36]]) {
+    const t = bx(g, l, 0.08, 0.08, 0x111827, x / 2, top + 3.6, 0);
+    t.rotation.z = Math.atan2(-4.2, x) * (x > 0 ? 1 : 1) + (x > 0 ? 0 : Math.PI);
+    t.scale.x = Math.hypot(x, 4.2);
+  }
+  const hx = jib * (0.4 + rng() * 0.45), drop = 8 + rng() * 14;
+  bx(g, 0.08, drop, 0.08, 0x111827, hx, top - drop / 2, 0);
+  bx(g, 0.6, 0.6, 0.6, 0xdc2626, hx, top - drop, 0);
+  bx(g, 1.8, 0.4, 1.8, 0x9ca3af, hx, top - drop - 0.6, 0);
+  return g;
+}
+export function antennaTower(rng) {
+  const g = new THREE.Group();
+  const seg = 4 + Math.floor(rng() * 3);
+  let w = 3.2, y = 0;
+  for (let i = 0; i < seg; i++) {
+    lattice(g, w, 5, y, i % 2 ? 0xf8fafc : 0xdc2626, 2.5);
+    y += 5;
+    w *= 0.82;
+  }
+  bx(g, 0.3, 6, 0.3, 0xdc2626, 0, y + 3, 0);
+  bx(g, 0.6, 0.6, 0.6, 0xef4444, 0, y + 6.2, 0);
+  for (let k = 0; k < 3; k++) {
+    const yy = y - 3 - k * 5;
+    for (let a = 0; a < 3; a++) {
+      const d = cy(g, 0.9, 0.9, 0.25, 8, 0xe5e7eb, Math.cos(a * 2.1 + k) * (w + 0.6), yy, Math.sin(a * 2.1 + k) * (w + 0.6));
+      d.rotation.z = Math.PI / 2;
+      d.rotation.y = -(a * 2.1 + k);
+    }
+    for (const sx of [-1, 1]) bx(g, 0.25, 1.8, 0.5, 0xf8fafc, sx * (w * 0.7 + 0.4), yy + 2, 0);
+  }
+  return g;
+}
+
 // ---------- BUILDINGS ----------
 export function uvBox(w, h, d, unit) {
   const g = new THREE.BoxGeometry(w, h, d);
