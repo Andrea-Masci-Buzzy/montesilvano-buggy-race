@@ -8,6 +8,7 @@ import { EndModal, PauseModal } from "./Modals";
 import { SoundToggle } from "./Controls";
 import { Cutscene } from "./Cutscene";
 import { CUTSCENES } from "@/game/cutscenes";
+import { audio } from "@/game/audio";
 
 export const GameScreen = ({ level, diff, muted, toggleMute, onRetry, onNext, onExit }) => {
   const box = useRef(null);
@@ -41,6 +42,7 @@ export const GameScreen = ({ level, diff, muted, toggleMute, onRetry, onNext, on
         },
         onEnd: (r) => {
           if (r.win && scenes.finish) setOutro(true);
+          else if (r.win) audio.stopMusic(true);
           setResult(r);
         },
         onPauseToggle: () => {
@@ -95,7 +97,7 @@ export const GameScreen = ({ level, diff, muted, toggleMute, onRetry, onNext, on
         />
       )}
       {intro && <Cutscene url={scenes.start} kind="start" onDone={() => { setIntro(false); game.current && game.current.begin(); }} />}
-      {outro && <Cutscene url={scenes.finish} kind="finish" onDone={() => setOutro(false)} />}
+      {outro && <Cutscene url={scenes.finish} kind="finish" onDone={() => { setOutro(false); audio.stopMusic(true); }} />}
       {result && !outro && (
         <EndModal result={result} level={level} diff={diff} isLast={level.num === LEVELS.length} onRetry={onRetry} onNext={onNext} onExit={onExit} />
       )}

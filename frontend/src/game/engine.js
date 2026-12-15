@@ -81,8 +81,7 @@ export class Game {
     this.resize();
     this.clock = new THREE.Clock();
     this.updateCamera(1, true);
-    if (hold) audio.stopMusic();
-    else audio.startMusic(level.song);
+    audio.startMusic(level.song);
     window.__mbp = this;
     this.loop = this.loop.bind(this);
     this.raf = requestAnimationFrame(this.loop);
@@ -626,8 +625,7 @@ export class Game {
     const lifeBonus = win ? this.lives * 300 : 0;
     const total = Math.floor((this.score + timeBonus + lifeBonus) * this.D.mult);
     this.result = { win, reason, base: Math.floor(this.score), timeBonus, lifeBonus, mult: this.D.mult, score: total, timeLeft: this.time, lives: this.lives };
-    if (win) audio.stopMusic();
-    else audio.startMusic("title");
+    if (!win) audio.startMusic("title");
     audio.play(win ? "win" : "lose");
     if (win) this.event("ARRIVO!", "Finish line", "#86EFAC");
     else this.event(reason === "time" ? "TEMPO SCADUTO!" : "GAME OVER", reason === "time" ? "Time up" : "No hearts left", "#F87171");

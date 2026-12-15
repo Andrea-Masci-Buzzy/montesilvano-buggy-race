@@ -127,8 +127,8 @@ class ChipAudio {
       else el.volume = el._base * (1 - k);
     }, 30);
   }
-  stopMusic() {
-    if (this.tracks) Object.values(this.tracks).forEach((t) => { t._blocked = false; this.halt(t); });
+  stopMusic(fade) {
+    if (this.tracks) Object.values(this.tracks).forEach((t) => { t._blocked = false; fade ? this.halt(t, true) : this.halt(t); });
     this.current = null;
   }
   pauseMusic() {
