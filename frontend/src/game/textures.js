@@ -67,6 +67,12 @@ export const facadeTex = (wall, style) =>
       g.fillStyle = "#1e293b"; g.fillRect(11, 7, 10, 17);
       g.fillStyle = "#15803d"; g.fillRect(5, 7, 6, 17); g.fillRect(21, 7, 6, 17);
       g.fillStyle = "#f8fafc"; g.fillRect(4, 24, 24, 2);
+    } else if (style === "cream") {
+      g.fillStyle = "#e7dcc0"; g.fillRect(0, 0, 32, 2);
+      g.fillStyle = "#ffffff"; g.fillRect(8, 5, 16, 20);
+      g.fillStyle = "#3f4a5a"; g.fillRect(10, 7, 12, 17);
+      g.fillStyle = "#8aa4bf"; g.fillRect(11, 8, 4, 6);
+      g.fillStyle = "#d6c7a1"; g.fillRect(6, 24, 20, 2);
     } else if (style === "hotel") {
       g.fillStyle = "#7dd3fc"; g.fillRect(3, 5, 26, 18);
       g.fillStyle = "#e0f2fe"; g.fillRect(5, 7, 6, 4);
@@ -129,3 +135,15 @@ export const textTex = (text, bg = "#fbbf24", fg = "#111", border = "#111") =>
     }
     g.fillText(text, w / 2, h / 2 + 4);
   });
+
+export const decoWallTex = () =>
+  canvasTex("decowall", 32, 16, (g, w, h) => {
+    speckle(g, w, h, "#efe6d2", 30, 0.05);
+    g.fillStyle = "#4b5563"; g.fillRect(0, 0, w, 2);
+    g.fillStyle = "#cbbf9f"; g.fillRect(0, h - 2, w, 2);
+    g.fillStyle = "#b9ad8c";
+    for (const cx of [8, 24]) {
+      g.beginPath(); g.moveTo(cx, 4); g.lineTo(cx + 4, 8); g.lineTo(cx, 12); g.lineTo(cx - 4, 8); g.fill();
+    }
+    g.fillStyle = "#efe6d2"; g.fillRect(7, 7, 2, 2); g.fillRect(23, 7, 2, 2);
+  }, true);

@@ -659,6 +659,29 @@ Object.assign(OBS, {
   moto: { make: moto, hw: 0.4, hd: 0.85, h: 2.0, kind: "big" },
 });
 
+export function makePalazzina({ w, h, d, face = 1 }) {
+  const g = makeBuilding({ w, h, d, wall: "#f3ead3", style: "cream", roof: "flat", balcony: true, face });
+  const fx = face * (w / 2 - 1);
+  for (const z of [-d / 2 + 1, d / 2 - 1]) {
+    bx(g, 1.8, 2.2, 1.8, 0xf3ead3, fx, h + 1.1, z);
+    const c = new THREE.Mesh(new THREE.ConeGeometry(1.45, 3.4, 4).rotateY(Math.PI / 4), mat(0x3f3f46));
+    c.position.set(fx, h + 3.9, z);
+    c.castShadow = true;
+    g.add(c);
+  }
+  bx(g, 0.3, 0.5, d + 0.2, 0xd6c7a1, face * (w / 2 + 0.05), 3.0, 0);
+  return g;
+}
+export function decoWall(len) {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(uvBox(0.35, 1.3, len, 1.3), tmat(TX.decoWallTex()));
+  m.position.y = 0.65;
+  m.castShadow = m.receiveShadow = true;
+  g.add(m);
+  for (let z = -len / 2; z <= len / 2; z += 5) bx(g, 0.55, 1.6, 0.55, 0xe7dcc0, 0, 0.8, z);
+  return g;
+}
+
 // ---------- BUILDINGS ----------
 export function uvBox(w, h, d, unit) {
   const g = new THREE.BoxGeometry(w, h, d);

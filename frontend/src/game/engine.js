@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { buildWorld } from "./world";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { makePlayer, makeCar, CAR_COLORS, animatePerson, uvBox } from "./models";
+import { makePlayer, makeCar, CAR_COLORS, animatePerson, uvBox, makePalazzina } from "./models";
 import { facadeTex } from "./textures";
 import { DIFF } from "./levels";
 import { audio } from "./audio";
@@ -39,7 +39,7 @@ export class Game {
     const s = (this.scene = new THREE.Scene());
     s.background = new THREE.Color(level.sky);
     s.fog = new THREE.Fog(level.fog, 70, 200);
-    this.camera = new THREE.PerspectiveCamera(68, 1, 0.3, 320);
+    this.camera = new THREE.PerspectiveCamera(68, 1, 0.5, 320);
     s.add(new THREE.HemisphereLight(0xdff4ff, 0xe8c48a, 1.1));
     const sun = (this.sun = new THREE.DirectionalLight(0xfff1d0, 1.9));
     sun.castShadow = true;
@@ -87,6 +87,7 @@ export class Game {
   }
 
   makeMountains() {
+    if (this.L.id === "vestina") return this.makeVestinaSkyline();
     const g = new THREE.Group();
     const walls = [0xf5e6c8, 0xf8fafc, 0xe9d5b5, 0xfde4cf, 0xdbeafe];
     const glass = new THREE.MeshLambertMaterial({ map: facadeTex("#f1e4c8", "hotel"), fog: false });
@@ -117,6 +118,24 @@ export class Game {
       t.position.set(x, 0, z);
       g.add(t);
     }
+    return g;
+  }
+
+  makeVestinaSkyline() {
+    const g = new THREE.Group();
+    const fogless = new Map();
+    for (let i = 0; i < 12; i++) {
+      const w = 22 + Math.random() * 8, h = 22 + Math.random() * 14;
+      const b = makePalazzina({ w, h, d: 18, face: 1 });
+      b.rotation.y = -Math.PI / 2;
+      b.position.set(-190 + i * 34 + Math.random() * 6, 0, -Math.random() * 25);
+      g.add(b);
+    }
+    g.traverse((o) => {
+      if (!o.material) return;
+      if (!fogless.has(o.material)) { const m = o.material.clone(); m.fog = false; fogless.set(o.material, m); }
+      o.material = fogless.get(o.material);
+    });
     return g;
   }
 

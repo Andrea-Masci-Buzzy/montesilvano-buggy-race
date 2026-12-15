@@ -3,7 +3,6 @@ import * as TX from "./textures";
 import * as MD from "./models";
 
 export const ZH = { road: 0, side: 0.3, median: 0.35, promenade: 0.3, beach: 0.3 };
-const PASTEL = ["#fde68a", "#fecaca", "#fed7aa", "#bbf7d0", "#fef3c7", "#fbcfe8", "#e0f2fe"];
 
 export function buildWorld(scene, L, diff, rng) {
   const len = L.length;
@@ -52,20 +51,36 @@ export function buildWorld(scene, L, diff, rng) {
   // ground
   const base = new THREE.Mesh(new THREE.PlaneGeometry(500, total), MD.mat(L.ground));
   base.rotation.x = -Math.PI / 2;
-  base.position.set(0, -0.03, cz);
+  base.position.set(0, -0.6, cz);
   base.receiveShadow = true;
   scene.add(base);
   for (const zn of L.zones) {
     const w = zn.x1 - zn.x0, cx = (zn.x0 + zn.x1) / 2;
     if (zn.type === "road") {
-      const t = TX.roadTex(zn.lines || []).clone();
-      t.needsUpdate = true;
-      t.repeat.set(1, total / 16);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, total), new THREE.MeshLambertMaterial({ map: t }));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, total), MD.mat(0x434b5c));
       m.rotation.x = -Math.PI / 2;
       m.position.set(cx, 0, cz);
       m.receiveShadow = true;
       scene.add(m);
+      const white = MD.mat(0xeef2f7);
+      for (const ex of [zn.x0 + 0.3, zn.x1 - 0.3]) {
+        const e = new THREE.Mesh(new THREE.PlaneGeometry(0.2, total), white);
+        e.rotation.x = -Math.PI / 2;
+        e.position.set(ex, 0.01, cz);
+        e.receiveShadow = true;
+        scene.add(e);
+      }
+      const n = Math.floor(total / 16);
+      for (const u of zn.lines || []) {
+        const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.25, 7.2).rotateX(-Math.PI / 2), white, n);
+        const dm = new THREE.Matrix4();
+        for (let k = 0; k < n; k++) {
+          dm.makeTranslation(zn.x0 + u * w, 0.01, zStart - 4 - k * 16);
+          dash.setMatrixAt(k, dm);
+        }
+        dash.receiveShadow = true;
+        scene.add(dash);
+      }
     } else {
       const h = ZH[zn.type];
       const src = zn.type === "median" ? TX.grassTex() : zn.type === "beach" ? TX.sandTex() : zn.type === "promenade" ? TX.tileTex("#e9b98f", "#c98a5e", "prom") : TX.tileTex(L.sideColor, "#a8a29e", "side" + L.id);
@@ -211,10 +226,21 @@ function parkFinish(ctx, x0, x1, label) {
 const POP = {
   vestina(ctx) {
     const { R, pick, add, free, put, fixed, len, W, rng, scene } = ctx;
-    const house = () => ({ w: R(8, 11), h: R(7, 13), d: R(8, 12), wall: pick(PASTEL), style: "shutter", roof: rng() < 0.6 ? "tile" : "flat", gap: R(0.5, 2), awning: rng() < 0.4 ? pick([["#16a34a", "#ffffff"], ["#dc2626", "#ffffff"], ["#2563eb", "#ffffff"]]) : null });
-    row(ctx, 1, -12.6, 40, -len + 30, house);
-    row(ctx, -1, 12.6, 40, 7, house);
-    row(ctx, -1, 12.6, -13, -len + 30, house);
+    const pal = (face, edge, z0, z1) => {
+      let z = z0;
+      while (z > z1) {
+        const w = R(11, 14), h = R(12, 19), d = R(12, 16);
+        put(MD.makePalazzina({ w, h, d, face }), edge - face * (w / 2), 0, z - d / 2);
+        z -= d + R(3, 6);
+      }
+    };
+    pal(1, -13.2, 40, -len + 30);
+    pal(-1, 13.2, 40, 7);
+    pal(-1, 13.2, -13, -len + 30);
+    for (let z = 40; z > -len + 30; z -= 40) {
+      put(MD.decoWall(40), -12.45, 0.3, z - 20);
+      if (z - 40 > 7 || z < -13) put(MD.decoWall(40), 12.45, 0.3, z - 20);
+    }
     // Poste Italiane start
     put(MD.posteOffice(), 17.6, 0, -3);
     fixed(MD.posteCounter(), 11.0, -1.5, 0.5, 1.2, 2.5);
@@ -245,14 +271,26 @@ const POP = {
       }
     };
     for (let z = -230; z > -980; z -= R(14, 22) / ctx.diff.dens) stallAt(pick([-1, 1]) * R(8.4, 11), z);
-    for (let z = -250; z > -980; z -= R(22, 34) / ctx.diff.dens) {
-      if (z < -540 && z > -670) continue;
-      stallAt(pick([-1, 1]) * R(1.5, 5.5), z);
+    // dense road market with a winding corridor left free
+    const xc = (z) => 3.0 * Math.sin((z + 240) / 45);
+    const COLS = [-6.0, -3.6, -1.2, 1.2, 3.6, 6.0];
+    for (let z = -245; z > -985; z -= 6.5) {
+      if (z < -505 && z > -705) continue;
+      const c = xc(z);
+      for (const cx of COLS) {
+        const x = cx + R(-0.25, 0.25);
+        if (Math.abs(x - c) < 3.4 || rng() < 0.12 || !free(x, z, 0.5)) continue;
+        add("stall", x, z, { rot: x < c ? 0 : Math.PI });
+        const vx = x + (x < c ? 1.15 : -1.15);
+        if (rng() < 0.3 && Math.abs(vx - c) > 2.9) add("vendor", vx, z + R(-0.6, 0.6), { rot: x < c ? -Math.PI / 2 : Math.PI / 2 });
+      }
     }
-    for (let z = -280; z > -960; z -= R(40, 60)) {
-      if (z < -525 && z > -685) continue;
-      const x = pick([-1, 1]) * 5.6;
-      if (free(x, z, 3)) add("van", x, z, { rot: x < 0 ? Math.PI : 0 });
+    for (let z = -260; z > -980; z -= 32) {
+      const flags = new THREE.Group();
+      MD.bx(flags, 14, 0.04, 0.04, 0x111827, 0, 5.6, 0);
+      const fc = [0xdc2626, 0xffffff, 0x16a34a, 0xfacc15, 0x2563eb];
+      for (let i = 0; i < 14; i++) MD.bx(flags, 0.5, 0.55, 0.04, fc[i % 5], -6.5 + i, 5.3, 0).rotation.z = Math.PI / 4;
+      put(flags, 0, 0, z);
     }
     // arrosticini grills with smoke
     for (const gz of [-140, -470, -760, -1050]) {
