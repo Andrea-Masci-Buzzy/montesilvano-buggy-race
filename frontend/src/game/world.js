@@ -364,7 +364,6 @@ const POP = {
       for (let k = 0; k < 7; k++) {
         const s = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 4), MD.mat(0xf8fafc));
         s.rotation.x = -Math.PI / 2;
-        s.rotation.z = Math.PI / 2;
         put(s, -6 + k * 2, 0.02, z);
       }
       for (let n = 0; n < 2; n++) {
