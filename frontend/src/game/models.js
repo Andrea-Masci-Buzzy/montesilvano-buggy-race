@@ -672,6 +672,29 @@ export function makePalazzina({ w, h, d, face = 1 }) {
   bx(g, 0.3, 0.5, d + 0.2, 0xd6c7a1, face * (w / 2 + 0.05), 3.0, 0);
   return g;
 }
+export function makeMuralBuilding({ w, d, face = 1, seed = 0 }) {
+  const g = new THREE.Group();
+  const front = face * (w / 2);
+  const mural = new THREE.Mesh(uvBox(w, 7, d, 7), tmat(TX.muralTex(seed % 3)));
+  mural.position.y = 3.5;
+  const ribbon = new THREE.Mesh(uvBox(w, 1.8, d, 1.8), tmat(TX.ribbonTex()));
+  ribbon.position.y = 7.9;
+  const top = new THREE.Mesh(BOX, mat(0xf5e9d0));
+  top.scale.set(w, 3, d);
+  top.position.y = 10.3;
+  for (const m of [mural, ribbon, top]) { m.castShadow = m.receiveShadow = true; g.add(m); }
+  for (let z = -d / 2 + 2; z < d / 2 - 1; z += 4) bx(g, 0.2, 3, 1.2, 0xf97316, front + face * 0.1, 10.3, z);
+  bx(g, w + 0.4, 0.4, d + 0.4, 0xea580c, 0, 11.95, 0);
+  bx(g, 0.25, 0.25, d + 0.2, 0xfef3c7, front + face * 0.12, 7.0, 0);
+  return g;
+}
+export function hedge(len) {
+  const g = new THREE.Group();
+  bx(g, 0.9, 1.1, len, 0x166534, 0, 0.55, 0);
+  bx(g, 0.95, 0.25, len, 0x15803d, 0, 1.2, 0);
+  return g;
+}
+
 export function decoWall(len) {
   const g = new THREE.Group();
   const m = new THREE.Mesh(uvBox(0.35, 1.3, len, 1.3), tmat(TX.decoWallTex()));

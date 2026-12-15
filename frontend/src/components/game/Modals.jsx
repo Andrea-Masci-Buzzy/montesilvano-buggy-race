@@ -20,7 +20,7 @@ export const EndModal = ({ result, level, diff, isLast, onRetry, onNext, onExit 
     setSaved(list.find((s) => s.score === entry.score && s.name === entry.name)?.date || "x");
   };
   const title = result.win ? "ARRIVO!" : result.reason === "time" ? "TEMPO SCADUTO" : "GAME OVER";
-  const sub = result.win ? `Sei arrivato a ${level.finish} · You made it to the ${level.finishEn}!` : result.reason === "time" ? "Time up! Prendi gli arrosticini per più tempo." : "No hearts left! Occhio alle macchine.";
+  const sub = result.win ? `Sei arrivato a ${level.finish} · You made it to the ${level.finishEn}!` : result.reason === "time" ? "Time up! Prendi gli arrosticini per più tempo." : level.id === "vestina" ? "No hearts left! Occhio alle bancarelle." : "No hearts left! Occhio alle macchine.";
   return (
     <div data-testid="end-modal" className="absolute inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="arcade-panel rise w-full max-w-md p-5 sm:p-7 my-auto" style={{ borderColor: result.win ? "#4ade80" : "#ef4444" }}>

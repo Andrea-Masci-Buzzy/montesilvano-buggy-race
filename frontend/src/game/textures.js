@@ -147,3 +147,29 @@ export const decoWallTex = () =>
     }
     g.fillStyle = "#efe6d2"; g.fillRect(7, 7, 2, 2); g.fillRect(23, 7, 2, 2);
   }, true);
+
+export const muralTex = (seed) =>
+  canvasTex("mural" + seed, 128, 64, (g, w, h) => {
+    g.fillStyle = "#38bdf8"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#22d3ee";
+    for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse((i * 29 + seed * 13) % w, (i * 17) % h, 26, 9, 0.6, 0, Math.PI * 2); g.fill(); }
+    const faces = [[30, 34, "#0e7490", "#e0f2fe"], [86, 30, "#1e3a8a", "#bae6fd"], [116, 44, "#0891b2", "#f0f9ff"]];
+    faces.forEach(([cx, cy, dark, light], k) => {
+      const x = (cx + seed * 23) % w;
+      g.fillStyle = light; g.beginPath(); g.ellipse(x, cy, 16, 22, 0.15 * (k - 1), 0, Math.PI * 2); g.fill();
+      g.fillStyle = dark; g.beginPath(); g.ellipse(x - 4, cy - 14, 18, 10, 0.3, 0, Math.PI * 2); g.fill();
+      g.fillRect(x - 8, cy - 2, 6, 3); g.fillRect(x + 3, cy - 2, 6, 3);
+      g.fillStyle = "#0f172a"; g.fillRect(x - 6, cy - 2, 2, 2); g.fillRect(x + 5, cy - 2, 2, 2);
+      g.fillStyle = dark; g.fillRect(x - 1, cy + 1, 2, 6);
+      g.fillStyle = "#f97316"; g.fillRect(x - 5, cy + 10, 10, 3);
+    });
+    g.strokeStyle = "#ffffff"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, 56); for (let x = 0; x <= w; x += 8) g.lineTo(x, 56 + Math.sin(x / 10 + seed) * 4); g.stroke();
+  }, true);
+
+export const ribbonTex = () =>
+  canvasTex("ribbon", 32, 16, (g, w, h) => {
+    g.fillStyle = "#1e293b"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#7dd3fc"; g.fillRect(2, 3, 12, 5); g.fillRect(18, 3, 12, 5);
+    g.fillStyle = "#f8fafc"; g.fillRect(0, 0, w, 2); g.fillRect(0, h - 2, w, 2); g.fillRect(15, 0, 2, h); g.fillRect(31, 0, 1, h);
+  }, true);

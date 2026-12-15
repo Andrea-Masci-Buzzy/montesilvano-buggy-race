@@ -124,11 +124,11 @@ export class Game {
   makeVestinaSkyline() {
     const g = new THREE.Group();
     const fogless = new Map();
-    for (let i = 0; i < 12; i++) {
-      const w = 22 + Math.random() * 8, h = 22 + Math.random() * 14;
-      const b = makePalazzina({ w, h, d: 18, face: 1 });
+    for (let i = 0; i < 8; i++) {
+      const b = makePalazzina({ w: 8, h: 12 + Math.random() * 7, d: 11 + Math.random() * 3, face: 1 });
       b.rotation.y = -Math.PI / 2;
-      b.position.set(-190 + i * 34 + Math.random() * 6, 0, -Math.random() * 25);
+      b.scale.setScalar(3);
+      b.position.set(-150 + i * 42 + Math.random() * 8, 0, -Math.random() * 30);
       g.add(b);
     }
     g.traverse((o) => {

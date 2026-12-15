@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend-only testing of the Level 1 'Vestina & Mercato' rework (dense market with slalom corridor, cream palazzine with turrets, decorative wall) plus regression checks on Levels 2 and 3, music and the road fix. All requested items pass. Level 1 (facile): 263 stalls, 240 of them on the road (|x|<7), 83 vendors, 0 cars, timer 90 (difficile: 76, 227 road stalls). No big obstacle sits within 2.6 of xc(z) in the market rows. Bot runs from z=-200 to z=-1000, using both key steering and direct x, on facile and difficile, lost no lives (time left: 48.7s facile, 28.0s difficile). Screenshots confirm cream palazzine with dark pointed turrets on both sides and on the horizon, the decorative wall, the Poste Italiane start, the Parco Verde gate with benches and trees, and dark asphalt with dashes at z=-270/-420/-600/-860/-1000/-1195. Levels 2 and 3 still show the pointed skyscraper horizon (11 towers), have traffic (5 and 8 cars), and teleporting to the finish shows the ARRIVO! end modal. Music: menu plays on level select, race plays in game, menu plays again after exit and on GAME OVER. No console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Level 1 island transition", "issues": ["Stall rows still exist at z=-505 (corridor x~1.1, stalls at x~3.6/6.0) and z=-706.5 (stall at x~6.0). The 'island zone [-505,-705]' in the brief is therefore slightly wrong. A bot that heads for x=5.4 as soon as z<-500 crashes twice. The level is passable: there are about 55 units free to move over (-507 to -558) and about 55 to move back (-651 to -704). Optional: trim the row at z=-505 and the stall at x~6 in row -706.5, or move them a little, to make the transitions more forgiving."]},
+      {"screen": "Level 1 corridor", "issues": ["scatter() still places a few 'small' crates in the slalom path (e.g. crate@6.3,-549; 6.7,-585; 4.9,-621 on the island bypass lane; 2.2,-749). Hitting one only slows you down (speed x0.4), no life lost. Optional: keep scatter crates off the corridor or island lane in vestina."]},
+      {"screen": "GAME OVER modal on Level 1", "issues": ["Copy 'Occhio alle macchine' (watch out for cars), but Level 1 has no cars. Minor wording issue."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: make the island entry/exit friendlier (stall rows at z=-505 and z=-706.5 block x=5.4)",
+    "Optional: exclude scatter crates from the Level 1 corridor and the island bypass lane",
+    "Optional: change the game-over copy for levels without traffic"
+  ],
+  "critical_code_review_comments": [
+    "world.js vestina: the rows loop uses the condition z<-505&&z>-705, so the rows at -505 and -706.5 are kept next to the island; documentation and code differ slightly",
+    "engine.js makeVestinaSkyline uses Math.random rather than the seeded rng, so the horizon is not deterministic (cosmetic only)",
+    "models.js is 784 lines; consider splitting (>700-line guideline)"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use window.__mbp. Bot: g.paused=true; g.state='play'; g.p.z=-200; g.p.x=0; then loop g.update(1/60), with the target 5.4 only while -509 > p.z > -680, else xc(p.z-6)=3*sin((p.z-6+240)/45). Steer via g.keys.left/right (threshold 0.2). This bot passes Level 1 with 3 lives on both difficulties. For screenshots: set p.z, g.update a few frames, g.updateCamera(1,true), g.renderer.render(g.scene,g.camera). Music: check which entry of window.__mbpAudio.tracks equals .current."
+}

@@ -49,11 +49,14 @@ export function buildWorld(scene, L, diff, rng) {
   const ctx = { scene, L, W, R, pick, add, free, put, fixed, rng, len, diff };
 
   // ground
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(500, total), MD.mat(L.ground));
-  base.rotation.x = -Math.PI / 2;
-  base.position.set(0, -0.6, cz);
-  base.receiveShadow = true;
-  scene.add(base);
+  const gx0 = L.zones[0].x0, gx1 = L.zones[L.zones.length - 1].x1;
+  for (const [a, b] of [[-260, gx0], [gx1, 260]]) {
+    const base = new THREE.Mesh(new THREE.PlaneGeometry(b - a, total), MD.mat(L.ground));
+    base.rotation.x = -Math.PI / 2;
+    base.position.set((a + b) / 2, 0.02, cz);
+    base.receiveShadow = true;
+    scene.add(base);
+  }
   for (const zn of L.zones) {
     const w = zn.x1 - zn.x0, cx = (zn.x0 + zn.x1) / 2;
     if (zn.type === "road") {
@@ -226,21 +229,27 @@ function parkFinish(ctx, x0, x1, label) {
 const POP = {
   vestina(ctx) {
     const { R, pick, add, free, put, fixed, len, W, rng, scene } = ctx;
-    const pal = (face, edge, z0, z1) => {
-      let z = z0;
-      while (z > z1) {
-        const w = R(11, 14), h = R(12, 19), d = R(12, 16);
-        put(MD.makePalazzina({ w, h, d, face }), edge - face * (w / 2), 0, z - d / 2);
-        z -= d + R(3, 6);
+    // left: modern mural buildings
+    let k = 0;
+    for (let z = 40; z > -len + 30; ) {
+      const w = R(12, 15), d = R(26, 36);
+      put(MD.makeMuralBuilding({ w, d, face: 1, seed: k++ }), -13.2 - w / 2, 0, z - d / 2);
+      z -= d + R(2, 4);
+    }
+    // right: hedges, trees and low palazzine
+    const lowRow = (z0, z1) => {
+      for (let z = z0; z > z1; ) {
+        const w = R(9, 12), h = R(6, 9), d = R(10, 14);
+        put(MD.makeBuilding({ w, h, d, wall: pick(["#fef3c7", "#fed7aa", "#f5e9d0", "#fde68a"]), style: "shutter", roof: "flat", balcony: rng() < 0.5, face: -1 }), 17 + w / 2, 0, z - d / 2);
+        z -= d + R(2, 5);
+      }
+      for (let z = z0; z > z1 + 6; z -= 14) {
+        put(MD.hedge(12), 12.5, 0.3, z - 7);
+        put(MD.tree(rng), 15, 0, z - R(2, 12));
       }
     };
-    pal(1, -13.2, 40, -len + 30);
-    pal(-1, 13.2, 40, 7);
-    pal(-1, 13.2, -13, -len + 30);
-    for (let z = 40; z > -len + 30; z -= 40) {
-      put(MD.decoWall(40), -12.45, 0.3, z - 20);
-      if (z - 40 > 7 || z < -13) put(MD.decoWall(40), 12.45, 0.3, z - 20);
-    }
+    lowRow(40, 7);
+    lowRow(-13, -len + 30);
     // Poste Italiane start
     put(MD.posteOffice(), 17.6, 0, -3);
     fixed(MD.posteCounter(), 11.0, -1.5, 0.5, 1.2, 2.5);
@@ -275,7 +284,7 @@ const POP = {
     const xc = (z) => 3.0 * Math.sin((z + 240) / 45);
     const COLS = [-6.0, -3.6, -1.2, 1.2, 3.6, 6.0];
     for (let z = -245; z > -985; z -= 6.5) {
-      if (z < -505 && z > -705) continue;
+      if (z < -495 && z > -712) continue;
       const c = xc(z);
       for (const cx of COLS) {
         const x = cx + R(-0.25, 0.25);
@@ -307,7 +316,8 @@ const POP = {
     put(MD.makeBanner("MERCATO", -12.3, 12.3, "#f97316"), 0, 0, -222);
     walkers(ctx, "elder", -11, -7.6, -30, -len + 20, 16, 28);
     walkers(ctx, "elder", 7.6, 11, -30, -len + 20, 16, 28);
-    scatter(ctx, ["crate", "crate", "bin"], -11, 11, -40, -len + 20, 18, 30);
+    scatter(ctx, ["crate", "crate", "bin"], -11, -7.6, -40, -len + 20, 30, 50);
+    scatter(ctx, ["crate", "crate", "bin"], 7.6, 11, -40, -len + 20, 30, 50);
     parkFinish(ctx, -12.5, 12.5, "PARCO VERDE");
   },
 
