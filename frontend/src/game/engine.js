@@ -58,7 +58,8 @@ export class Game {
     this.st = level.stats;
     this.p = { x: level.startX, y: 0.3, z: 0, vx: 0, vy: 0, speed: 0, grounded: true, phase: 0, takeoffH: 0.3 };
     this.p.y = this.W.heightAt(this.p.x);
-    this.lives = 3;
+    this.maxLives = difficulty === "facile" ? 5 : 3;
+    this.lives = this.maxLives;
     this.time = level.time[difficulty];
     this.score = 0;
     this.turbo = 100;
@@ -610,7 +611,7 @@ export class Game {
 
   emitHud() {
     this.cb.onHud && this.cb.onHud({
-      score: Math.floor(this.score), time: this.time, lives: this.lives,
+      score: Math.floor(this.score), time: this.time, lives: this.lives, maxLives: this.maxLives,
       progress: Math.min(1, Math.max(0, -this.p.z / this.W.len)),
       speed: Math.round(this.p.speed * 3.6), turbo: this.turbo,
       boostT: this.boostT, shieldT: this.shieldT, state: this.state,

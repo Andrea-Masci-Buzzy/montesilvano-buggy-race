@@ -36,3 +36,6 @@
 - Arrivo GIF solo su vittoria. Tap per saltare. Tested iteration_5.
 - L3 GIF 03_partenza (BAR) / 03_arrivo (Porto Allegro) collegate; verificati tutti e 3 i livelli.
 - Backlog: hint "tocca per saltare" più leggibile.
+
+## 2026-12-15 — Vite per difficoltà
+- FACILE = 5 cuori, DIFFICILE = 3 (engine maxLives, HUD dinamico). Verificato game over e riprova.
