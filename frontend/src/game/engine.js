@@ -58,7 +58,7 @@ export class Game {
     this.st = level.stats;
     this.p = { x: level.startX, y: 0.3, z: 0, vx: 0, vy: 0, speed: 0, grounded: true, phase: 0, takeoffH: 0.3 };
     this.p.y = this.W.heightAt(this.p.x);
-    this.maxLives = difficulty === "facile" ? 5 : 3;
+    this.maxLives = difficulty === "facile" ? 6 : 3;
     this.lives = this.maxLives;
     this.time = level.time[difficulty];
     this.score = 0;

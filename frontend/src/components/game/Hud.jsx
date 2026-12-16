@@ -51,7 +51,7 @@ export const Hud = ({ hud, level }) => {
 
         <div className="flex flex-col items-end gap-2">
           <Box label="CUORI" en="LIVES" color="#F87171" testid="hud-lives">
-            <div className="flex gap-1 mt-1">
+            <div className={`mt-1 gap-1 ${(hud.maxLives || 3) > 3 ? "grid grid-cols-3 sm:flex" : "flex"}`}>
               {Array.from({ length: hud.maxLives || 3 }, (_, i) => (
                 <Heart key={i} size={20} className={i < hud.lives ? "heart-beat" : ""} fill={i < hud.lives ? "#ef4444" : "#334155"} color="#000" style={{ animationDelay: `${i * 0.15}s` }} />
               ))}
