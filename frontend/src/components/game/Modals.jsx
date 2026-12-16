@@ -1,3 +1,4 @@
+import { MiniLogo } from "./BuggyLogo";
 import { useState } from "react";
 import { RotateCcw, Home, ChevronsRight, Save, Trophy } from "lucide-react";
 import { addScore, qualifies } from "@/game/scores";
@@ -24,6 +25,7 @@ export const EndModal = ({ result, level, diff, isLast, onRetry, onNext, onExit 
   return (
     <div data-testid="end-modal" className="absolute inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="arcade-panel rise w-full max-w-md p-5 sm:p-7 my-auto" style={{ borderColor: result.win ? "#4ade80" : "#ef4444" }}>
+        <MiniLogo testid="end-logo" className="mb-4" />
         <h2 data-testid="end-title" className={`title-logo text-xl sm:text-3xl ${result.win ? "" : "!text-red-400"}`}>{title}</h2>
         <p className="font-plex text-xs sm:text-sm text-slate-300 mt-3">{sub}</p>
         <div className="mt-5">

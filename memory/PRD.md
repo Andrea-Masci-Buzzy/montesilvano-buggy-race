@@ -45,3 +45,4 @@
 - Logo: le due G di BUGGY sono G dorate dentro ruote scure con raggi (asse rimosso).
 - Ruote G del logo girano su hover/tocco/focus di GIOCA.
 - FACILE = 6 vite (DIFFICILE 3). Touch: SX in basso a sinistra, DX in basso a destra, TURBO+SALTA al centro; cuori su 2 righe in portrait.
+- MiniLogo (BuggyLogo.jsx) in testa a SCEGLI IL LIVELLO e nella schermata risultati (EndModal).

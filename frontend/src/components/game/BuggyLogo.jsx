@@ -25,8 +25,8 @@ const Defs = () => (
   </svg>
 );
 
-export const BuggyLogo = ({ spin }) => (
-  <span className="logo-buggy relative inline-flex items-center mt-5 text-6xl sm:text-8xl lg:text-9xl" data-testid="logo-buggy">
+export const BuggyLogo = ({ spin, size = "mt-5 text-6xl sm:text-8xl lg:text-9xl", testid = "logo-buggy" }) => (
+  <span className={`logo-buggy relative inline-flex items-center ${size}`} data-testid={testid}>
     <Defs />
     <svg viewBox="0 0 60 40" className="logo-canopy" aria-hidden="true">
       <path d="M6 36 Q8 6 40 4 L50 6 L46 36 Z" fill="url(#gold)" stroke="#2a1503" strokeWidth="3" />
@@ -44,4 +44,14 @@ export const BuggyLogo = ({ spin }) => (
       <path d="M4 36 L56 8 L76 8" fill="none" stroke="url(#gold)" strokeWidth="6" strokeLinecap="round" />
     </svg>
   </span>
+);
+
+export const MiniLogo = ({ testid, className = "" }) => (
+  <div data-testid={testid} aria-label="MONTESILVANO BUGGY RACE" className={`inline-flex flex-col items-start leading-none ${className}`}>
+    <span className="title-logo text-xs sm:text-sm">MONTESILVANO</span>
+    <span className="flex items-end gap-6 sm:gap-8 mt-3">
+      <BuggyLogo size="text-4xl sm:text-5xl" testid={`${testid}-buggy`} />
+      <span className="title-logo-race text-3xl sm:text-4xl pr-2">RACE</span>
+    </span>
+  </div>
 );

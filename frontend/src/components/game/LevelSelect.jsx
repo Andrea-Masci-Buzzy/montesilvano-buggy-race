@@ -4,6 +4,7 @@ import { LEVELS } from "@/game/levels";
 import { bestScore } from "@/game/scores";
 import { audio } from "@/game/audio";
 import { DiffToggle } from "./Controls";
+import { MiniLogo } from "./BuggyLogo";
 
 const Bar = ({ label, en, v, color }) => (
   <div className="flex items-center gap-2">
@@ -71,6 +72,7 @@ export const LevelSelect = ({ onPick, onBack, diff, setDiff }) => {
   return (
     <div data-testid="level-select-screen" className="relative min-h-full w-full scanlines overflow-y-auto" style={{ background: "linear-gradient(180deg,#0369a1 0%,#38bdf8 55%,#fde68a 100%)" }}>
       <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-12">
+        <MiniLogo testid="select-logo" className="mb-6" />
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div className="flex items-center gap-4">
             <button data-testid="back-to-title-btn" onClick={onBack} className="btn-arcade bg-white text-black p-3" aria-label="Indietro">
