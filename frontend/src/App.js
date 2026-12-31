@@ -7,6 +7,7 @@ import { GameScreen } from "@/components/game/GameScreen";
 import { LEVELS } from "@/game/levels";
 import { audio } from "@/game/audio";
 import { preloadCutscenes } from "@/game/cutscenes";
+import { enterFullscreen, exitFullscreen } from "@/game/pwa";
 
 function App() {
   const [screen, setScreen] = useState("title");
@@ -44,6 +45,7 @@ function App() {
   }, [screen]);
 
   const startLevel = (i) => {
+    enterFullscreen();
     setLevelIdx(i);
     setRunId((r) => r + 1);
     setScreen("game");
@@ -65,7 +67,7 @@ function App() {
           toggleMute={toggleMute}
           onRetry={() => startLevel(levelIdx)}
           onNext={() => startLevel(Math.min(levelIdx + 1, LEVELS.length - 1))}
-          onExit={() => setScreen("select")}
+          onExit={() => { exitFullscreen(); setScreen("select"); }}
         />
       )}
     </div>

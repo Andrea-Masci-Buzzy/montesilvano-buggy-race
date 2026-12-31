@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Trophy, Play } from "lucide-react";
+import { useInstallPrompt } from "../../game/pwa";
+import { Trophy, Play, Download } from "lucide-react";
 import { TITLE_ART } from "@/game/levels";
 import { DiffToggle, SoundToggle } from "./Controls";
 import { BuggyLogo } from "./BuggyLogo";
@@ -9,6 +10,7 @@ let introPlayed = false;
 
 export const TitleScreen = ({ onPlay, onScores, diff, setDiff, muted, toggleMute }) => {
   const [spin, setSpin] = useState(false);
+  const [canInstall, install] = useInstallPrompt();
   useEffect(() => {
     if (!introPlayed) { introPlayed = true; audio.play("intro"); }
   }, []);
@@ -45,6 +47,12 @@ export const TitleScreen = ({ onPlay, onScores, diff, setDiff, muted, toggleMute
             <span>CLASSIFICA</span>
             <span className="font-plex text-xs flex items-center gap-2">High scores <Trophy size={16} /></span>
           </button>
+          {canInstall && (
+            <button data-testid="install-btn" onClick={install} className="btn-arcade bg-emerald-400 text-black text-xs sm:text-sm px-6 py-4 flex items-center justify-between">
+              <span>INSTALLA IL GIOCO</span>
+              <span className="font-plex text-xs flex items-center gap-2">Install <Download size={16} /></span>
+            </button>
+          )}
           <div className="flex items-center gap-3 mt-2">
             <DiffToggle diff={diff} setDiff={setDiff} />
             <SoundToggle muted={muted} toggleMute={toggleMute} />
