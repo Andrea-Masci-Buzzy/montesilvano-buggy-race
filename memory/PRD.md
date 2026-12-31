@@ -47,3 +47,4 @@
 - FACILE = 6 vite (DIFFICILE 3). Touch: SX in basso a sinistra, DX in basso a destra, TURBO+SALTA al centro; cuori su 2 righe in portrait.
 - MiniLogo (BuggyLogo.jsx) in testa a SCEGLI IL LIVELLO e nella schermata risultati (EndModal).
 - Traguardo 3D rimosso (striscia, banner ARRIVO, cancello parco, asilo+arcobaleno, facciata Porto Allegro). Fine gara a finishZ = len-55 (~3s prima), GIF arrivo parte subito (endT 0.05).
+- PWA: public/manifest.json, icon-192/512.png (maskable), sw.js (navigate network-first, static/media cache-first, precache asset-manifest + GIF/MP3 + Google Fonts), registrato in index.js solo in production. Offline verificato su build.
