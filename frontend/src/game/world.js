@@ -131,10 +131,8 @@ export function buildWorld(scene, L, diff, rng) {
     }
   };
   line(-2);
-  line(-len);
   const bx0 = L.bounds[0] - 0.3, bx1 = L.bounds[1] + 0.3;
   put(MD.makeBanner("PARTENZA · " + L.start.toUpperCase(), bx0, bx1, "#16a34a"), 0, 0, -2);
-  put(MD.makeBanner("ARRIVO · " + L.finish.toUpperCase(), bx0, bx1, "#dc2626"), 0, 0, -len);
 
   // clouds
   const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, fog: false });
@@ -214,10 +212,6 @@ function parkFinish(ctx, x0, x1, label) {
     g.receiveShadow = true;
     ctx.scene.add(g);
   }
-  const gate = new THREE.Group();
-  for (const s of [x0, x1]) MD.bx(gate, 1.4, 5, 1.4, 0xa16207, s, 2.5, 0);
-  MD.bx(gate, x1 - x0, 1.4, 0.4, MD.tmat(TX.textTex(label, "#166534", "#fef9c3", "#fef9c3")), (x0 + x1) / 2, 5.8, 0);
-  put(gate, 0, 0, -len - 10);
   for (let z = -len - 14; z > -len - 130; z -= 9) {
     for (const x of [x0 + 2.5, x1 - 2.5]) put(MD.bench(), x, ctx.W.heightAt(x), z, x < 0 ? -Math.PI / 2 : Math.PI / 2);
     put(MD.tree(rng), R(x0 + 4, x1 - 4), 0, z - 4);
@@ -410,10 +404,6 @@ const POP = {
     walkers(ctx, "person", -12.2, -7.6, -30, -len + 20, 18, 30);
     walkers(ctx, "person", 7.6, 12.2, -30, -len + 20, 18, 30);
     scatter(ctx, ["bin", "crate"], -12, 12, -60, -len + 20, 40, 60);
-    // Asilo finish
-    put(MD.asilo(), 20, 0, -len - 8);
-    const rb = MD.rainbowGate(6);
-    put(rb, 10, 0.3, -len - 4);
     for (let k = 0; k < 6; k++) put(MD.tree(rng), 16 + k * 2.5, 0, -len - 24 - k * 3);
     put(MD.makeBuilding({ w: 26, h: 9, d: 12, wall: "#fecaca", style: "shutter", roof: "tile" }), 0, 0, -len - 50);
   },
@@ -476,8 +466,6 @@ const POP = {
       const x = pick([-6, -3, 3, 6]);
       if (free(x, z, 4)) add("ramp", x, z);
     }
-    // Porto Allegro mall finish
-    put(MD.mallFacade(36), 2, 0, -len - 30);
     for (let z = -len + 60; z > -len - 28; z -= 8) {
       put(MD.palm(rng), 14.2, 0.3, z);
       put(MD.palm(rng), -10.8, 0.3, z);

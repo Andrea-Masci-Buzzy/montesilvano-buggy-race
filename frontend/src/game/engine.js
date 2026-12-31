@@ -52,6 +52,7 @@ export class Game {
 
     this.rng = mulberry32(level.num * 977 + (difficulty === "difficile" ? 13 : 0));
     this.W = buildWorld(s, level, this.D, this.rng);
+    this.finishZ = this.W.len - 55;
     this.player = makePlayer(level.kind);
     s.add(this.player);
 
@@ -262,7 +263,7 @@ export class Game {
       const sec = Math.ceil(this.time);
       if (this.time < 10 && sec !== this.lastTick) { this.lastTick = sec; audio.play("tick"); }
       if (this.time <= 0) { this.time = 0; this.end(false, "time"); }
-      if (-p.z >= this.W.len) this.end(true, "finish");
+      if (-p.z >= this.finishZ) this.end(true, "finish");
     } else if (this.state === "over" || this.state === "finish") {
       p.speed = Math.max(0, p.speed - 14 * dt);
       p.z -= p.speed * dt;
@@ -611,7 +612,7 @@ export class Game {
   emitHud() {
     this.cb.onHud && this.cb.onHud({
       score: Math.floor(this.score), time: this.time, lives: this.lives, maxLives: this.maxLives,
-      progress: Math.min(1, Math.max(0, -this.p.z / this.W.len)),
+      progress: Math.min(1, Math.max(0, -this.p.z / this.finishZ)),
       speed: Math.round(this.p.speed * 3.6), turbo: this.turbo,
       boostT: this.boostT, shieldT: this.shieldT, state: this.state,
     });
@@ -620,15 +621,14 @@ export class Game {
   end(win, reason) {
     if (this.state === "over" || this.state === "finish") return;
     this.state = win ? "finish" : "over";
-    this.endT = win ? 2.2 : 1.6;
+    this.endT = win ? 0.05 : 1.6;
     const timeBonus = win ? Math.floor(this.time) * 50 : 0;
     const lifeBonus = win ? this.lives * 300 : 0;
     const total = Math.floor((this.score + timeBonus + lifeBonus) * this.D.mult);
     this.result = { win, reason, base: Math.floor(this.score), timeBonus, lifeBonus, mult: this.D.mult, score: total, timeLeft: this.time, lives: this.lives };
     if (!win) audio.startMusic("title");
     audio.play(win ? "win" : "lose");
-    if (win) this.event("ARRIVO!", "Finish line", "#86EFAC");
-    else this.event(reason === "time" ? "TEMPO SCADUTO!" : "GAME OVER", reason === "time" ? "Time up" : "No hearts left", "#F87171");
+    if (!win) this.event(reason === "time" ? "TEMPO SCADUTO!" : "GAME OVER", reason === "time" ? "Time up" : "No hearts left", "#F87171");
     this.emitHud();
   }
 
